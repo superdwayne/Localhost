@@ -75,7 +75,7 @@ export function ServiceCard({
       <div
         className={cn(
           "relative overflow-hidden rounded-lg border border-border bg-card p-6",
-          "transition-all duration-200 ease-out",
+          "transition-all duration-200 ease-out will-change-transform",
           "hover:scale-[1.02] hover:bg-card-hover",
           className
         )}
@@ -96,7 +96,7 @@ export function ServiceCard({
             onClick={() => toggleFavorite(port)}
             className={cn(
               "rounded p-1",
-              "transition-colors hover:bg-card-hover",
+              "transition-all hover:bg-card-hover active:scale-95",
               isFavorite
                 ? "text-amber-400 hover:text-amber-300"
                 : "text-muted-foreground hover:text-foreground"
@@ -111,7 +111,7 @@ export function ServiceCard({
               onClick={() => setIsCustomizeOpen(!isCustomizeOpen)}
               className={cn(
                 "rounded p-1 text-muted-foreground",
-                "transition-colors hover:bg-card-hover hover:text-foreground",
+                "transition-all hover:bg-card-hover hover:text-foreground active:scale-95",
                 isCustomizeOpen && "bg-card-hover text-foreground"
               )}
               aria-label={`Customize port ${port}`}
@@ -159,8 +159,7 @@ export function ServiceCard({
             onClick={() => window.open(`http://localhost:${port}`, "_blank")}
             className={cn(
               "flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white",
-              "transition-colors hover:bg-primary/90",
-              "active:scale-95"
+              "transition-all hover:bg-primary/90 active:scale-95"
             )}
             aria-label={`Open localhost:${port} in browser`}
           >
@@ -171,8 +170,7 @@ export function ServiceCard({
             onClick={() => setIsKillModalOpen(true)}
             className={cn(
               "flex items-center gap-2 rounded-md bg-destructive px-3 py-1.5 text-sm font-medium text-white",
-              "transition-colors hover:bg-destructive/90",
-              "active:scale-95"
+              "transition-all hover:bg-destructive/90 active:scale-95"
             )}
             aria-label={`Kill process on port ${port}`}
           >
@@ -186,8 +184,7 @@ export function ServiceCard({
           onClick={() => setIsDetailsOpen(!isDetailsOpen)}
           className={cn(
             "mt-4 flex w-full items-center justify-center gap-1 py-1 text-sm text-muted-foreground",
-            "transition-colors hover:text-foreground",
-            "active:scale-95"
+            "transition-all hover:text-foreground active:scale-95"
           )}
           aria-label={isDetailsOpen ? "Hide details" : "Show details"}
           aria-expanded={isDetailsOpen}

@@ -311,14 +311,14 @@ fonts: {
 **Description:** As a creative user, I want the interface to feel delightful with subtle animations.
 
 **Acceptance Criteria:**
-- [ ] Cards animate in on load (staggered fade-up using CSS)
-- [ ] All interactive elements have `transition-colors` or `transition-all`
-- [ ] Subtle gradient background animation (CSS only, performant)
-- [ ] All buttons have `:active` scale effect (`active:scale-95`)
-- [ ] Toast notifications slide in from bottom-right
-- [ ] No janky animations - all use `will-change` hints where needed
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Cards animate in on load (staggered fade-up using CSS)
+- [x] All interactive elements have `transition-colors` or `transition-all`
+- [x] Subtle gradient background animation (CSS only, performant)
+- [x] All buttons have `:active` scale effect (`active:scale-95`)
+- [x] Toast notifications slide in from bottom-right
+- [x] No janky animations - all use `will-change` hints where needed
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 

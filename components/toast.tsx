@@ -86,7 +86,7 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
     <div
       className={cn(
         "flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-lg",
-        "transition-all duration-200",
+        "transition-all duration-200 will-change-transform",
         isVisible
           ? "translate-x-0 opacity-100"
           : "translate-x-full opacity-0"
@@ -104,7 +104,7 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
           setIsVisible(false)
           setTimeout(() => onDismiss(toast.id), 200)
         }}
-        className="ml-2 text-muted-foreground hover:text-foreground transition-colors"
+        className="ml-2 text-muted-foreground hover:text-foreground transition-all active:scale-95"
         aria-label="Dismiss notification"
       >
         <X className="h-4 w-4" />

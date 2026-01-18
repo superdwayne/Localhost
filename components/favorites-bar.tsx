@@ -64,7 +64,7 @@ export function FavoritesBar({ activePorts, className }: FavoritesBarProps) {
                 "border border-border bg-card text-sm font-medium",
                 "transition-all duration-200",
                 isRunning
-                  ? "hover:bg-card-hover hover:scale-105 cursor-pointer"
+                  ? "hover:bg-card-hover hover:scale-105 active:scale-95 cursor-pointer"
                   : "opacity-50 cursor-not-allowed"
               )}
               style={{

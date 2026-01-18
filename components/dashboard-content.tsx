@@ -89,8 +89,10 @@ export function DashboardContent() {
             "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           )}
         >
-          {filteredPorts.map((port) => {
+          {filteredPorts.map((port, index) => {
             const settings = projectSettings[port.port]
+            // Stagger class cycles through 1-12 for delay
+            const staggerClass = `stagger-${(index % 12) + 1}`
             return (
               <ServiceCard
                 key={port.port}
@@ -100,6 +102,7 @@ export function DashboardContent() {
                 command={port.command}
                 customName={settings?.name}
                 customColor={settings?.color}
+                className={cn("animate-fade-up", staggerClass)}
               />
             )
           })}

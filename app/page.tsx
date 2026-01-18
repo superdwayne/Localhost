@@ -4,11 +4,12 @@ import { DashboardContent } from "@/components/dashboard-content"
 export default function Home() {
   return (
     <div className="min-h-screen bg-background">
-      {/* Gradient background overlay */}
+      {/* Animated gradient background overlay */}
       <div
         className={cn(
           "fixed inset-0 -z-10",
-          "bg-gradient-to-br from-primary/5 via-background to-secondary/5"
+          "bg-gradient-to-br from-primary/5 via-background to-secondary/5",
+          "animate-gradient will-change-[background-position]"
         )}
       />
 

@@ -104,7 +104,7 @@ export function CustomizePopover({
           onClick={onClose}
           className={cn(
             "rounded p-1 text-muted-foreground",
-            "transition-colors hover:bg-card-hover hover:text-foreground"
+            "transition-all hover:bg-card-hover hover:text-foreground active:scale-95"
           )}
           aria-label="Close"
         >
@@ -147,7 +147,7 @@ export function CustomizePopover({
               onClick={() => setColor(preset.value)}
               className={cn(
                 "relative h-8 w-8 rounded-md transition-all",
-                "hover:scale-110",
+                "hover:scale-110 active:scale-95",
                 color === preset.value && "ring-2 ring-foreground ring-offset-2 ring-offset-card"
               )}
               style={{ backgroundColor: preset.value }}
@@ -167,8 +167,7 @@ export function CustomizePopover({
         onClick={handleSave}
         className={cn(
           "w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-white",
-          "transition-colors hover:bg-primary/90",
-          "active:scale-[0.98]"
+          "transition-all hover:bg-primary/90 active:scale-95"
         )}
       >
         Save Changes
