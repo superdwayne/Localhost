@@ -223,3 +223,43 @@
   - slide-in-from-top-2 animation works well for dropdown-style popovers
   - Click outside detection uses mousedown event for better UX
 ---
+
+## Iteration 12 - US-012: Add search/filter functionality
+- What was implemented:
+  - SearchInput component in components/search-input.tsx with search icon, clear button
+  - Filter state using useState (local, not global) in DashboardContent
+  - useMemo for efficient filtering by port number OR custom project name
+  - "Showing X of Y services" count display
+  - Empty filter state message when no services match
+- Files changed:
+  - components/search-input.tsx - new component
+  - components/dashboard-content.tsx - added search input, filtering logic, count display
+  - PRD.md - marked US-012 as complete
+- Learnings for future iterations:
+  - useMemo is appropriate for derived state like filtered lists to prevent recalculation on every render
+  - Filter state should be local (useState) when only used by one component tree
+  - Semantic tokens for inputs: bg-card border-border focus:ring-primary focus:ring-2
+  - space-y-4 class is clean way to add vertical spacing between search and grid
+  - Conditional count pluralization: service${count !== 1 ? "s" : ""}
+---
+
+## Iteration 13 - US-013: Add favorites quick-access bar
+- What was implemented:
+  - FavoritesBar component in components/favorites-bar.tsx with compact chips/badges
+  - Star icon button on ServiceCard for toggling favorites (amber color when active)
+  - Favorites bar shows above main grid with "Favorites" label
+  - Chips show status dot (green if running, gray if not)
+  - Clicking chip opens in browser if running, disabled if not (with title tooltip)
+  - Uses existing Zustand store favorites array (already persisted to localStorage)
+- Files changed:
+  - components/favorites-bar.tsx - new component for favorites quick-access bar
+  - components/service-card.tsx - added Star icon button for toggling favorites
+  - components/dashboard-content.tsx - integrated FavoritesBar above search
+  - PRD.md - marked US-013 as complete
+- Learnings for future iterations:
+  - Reuse getDefaultColor() helper (duplicated in favorites-bar.tsx and service-card.tsx) - could be refactored to shared utility
+  - useFavorites and useToggleFavorite selectors from Zustand work well for individual subscription
+  - Set() lookup is efficient for checking if a port is active (activePortSet.has(port))
+  - fill-current class fills SVG icons with current text color (useful for Star icon active state)
+  - rounded-full with px-3 py-1.5 creates nice pill/chip appearance
+---

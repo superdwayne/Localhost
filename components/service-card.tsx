@@ -1,13 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { ExternalLink, Skull, Settings } from "lucide-react"
+import { ExternalLink, Skull, Settings, Star } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { ConfirmModal } from "@/components/confirm-modal"
 import { CustomizePopover } from "@/components/customize-popover"
 import { useKillProcess } from "@/lib/hooks/use-kill-process"
 import { useToast } from "@/components/toast"
-import { useSetProjectSetting } from "@/lib/stores/ui-store"
+import { useSetProjectSetting, useFavorites, useToggleFavorite } from "@/lib/stores/ui-store"
 
 interface ServiceCardProps {
   port: number
@@ -46,6 +46,9 @@ export function ServiceCard({
   const killProcess = useKillProcess()
   const { showToast } = useToast()
   const setProjectSetting = useSetProjectSetting()
+  const favorites = useFavorites()
+  const toggleFavorite = useToggleFavorite()
+  const isFavorite = favorites.includes(port)
 
   const accentColor = customColor || getDefaultColor(port)
   const displayName = customName || process
@@ -83,8 +86,22 @@ export function ServiceCard({
           style={{ backgroundColor: accentColor }}
         />
 
-        {/* Status indicator and edit button */}
+        {/* Status indicator, favorite, and edit button */}
         <div className="absolute right-4 top-4 flex items-center gap-2">
+          {/* Favorite toggle button */}
+          <button
+            onClick={() => toggleFavorite(port)}
+            className={cn(
+              "rounded p-1",
+              "transition-colors hover:bg-card-hover",
+              isFavorite
+                ? "text-amber-400 hover:text-amber-300"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+            aria-label={isFavorite ? `Remove port ${port} from favorites` : `Add port ${port} to favorites`}
+          >
+            <Star className={cn("h-4 w-4", isFavorite && "fill-current")} />
+          </button>
           {/* Edit button */}
           <div className="relative">
             <button

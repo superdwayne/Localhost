@@ -8,6 +8,7 @@ import { SkeletonCard } from "@/components/skeleton-card"
 import { ErrorState } from "@/components/error-state"
 import { EmptyState } from "@/components/empty-state"
 import { SearchInput } from "@/components/search-input"
+import { FavoritesBar } from "@/components/favorites-bar"
 import { useAllProjectSettings } from "@/lib/stores/ui-store"
 
 export function DashboardContent() {
@@ -61,6 +62,9 @@ export function DashboardContent() {
 
   return (
     <div className="space-y-4">
+      {/* Favorites quick-access bar */}
+      <FavoritesBar activePorts={ports} />
+
       {/* Search and count header */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-4">
         <SearchInput

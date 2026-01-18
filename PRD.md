@@ -280,15 +280,15 @@ fonts: {
 **Description:** As a user, I want quick access to frequently used ports.
 
 **Acceptance Criteria:**
-- [ ] "Favorites" section above main grid
-- [ ] Star icon button on each card to toggle favorite
-- [ ] Favorites stored in Zustand store (persisted)
-- [ ] Favorited ports show as compact chips/badges
-- [ ] Chip shows status dot (green if running, gray if not)
-- [ ] Clicking chip: opens in browser if running, shows tooltip if not
-- [ ] Uses `cn()` for conditional active/inactive states
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] "Favorites" section above main grid
+- [x] Star icon button on each card to toggle favorite
+- [x] Favorites stored in Zustand store (persisted)
+- [x] Favorited ports show as compact chips/badges
+- [x] Chip shows status dot (green if running, gray if not)
+- [x] Clicking chip: opens in browser if running, shows tooltip if not
+- [x] Uses `cn()` for conditional active/inactive states
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 
