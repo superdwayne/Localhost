@@ -177,9 +177,9 @@ fonts: {
 **Description:** As a user, I want to see all my running services with automatic refresh.
 
 **Acceptance Criteria:**
-- [ ] TanStack Query setup in `lib/providers.tsx` (per State skill)
-- [ ] Client Component wrapper for query provider
-- [ ] Custom hook `usePortsQuery()` in `lib/hooks/use-ports.ts`:
+- [x] TanStack Query setup in `lib/providers.tsx` (per State skill)
+- [x] Client Component wrapper for query provider
+- [x] Custom hook `usePortsQuery()` in `lib/hooks/use-ports.ts`:
   ```typescript
   const { data, isLoading, error } = useQuery({
     queryKey: ['ports'],
@@ -187,11 +187,11 @@ fonts: {
     refetchInterval: 5000,  // Auto-refresh every 5s
   })
   ```
-- [ ] Loading state with skeleton cards
-- [ ] Error state with retry button
-- [ ] Service cards rendered in grid layout
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Loading state with skeleton cards
+- [x] Error state with retry button
+- [x] Service cards rendered in grid layout
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 

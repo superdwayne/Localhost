@@ -1,11 +1,7 @@
 import { cn } from "@/lib/utils"
-import { EmptyState } from "@/components/empty-state"
+import { DashboardContent } from "@/components/dashboard-content"
 
 export default function Home() {
-  // Placeholder: will be replaced with actual data fetching in US-007
-  const services: unknown[] = []
-  const hasServices = services.length > 0
-
   return (
     <div className="min-h-screen bg-background">
       {/* Gradient background overlay */}
@@ -29,18 +25,7 @@ export default function Home() {
 
         {/* Main content */}
         <main>
-          {hasServices ? (
-            <div
-              className={cn(
-                "grid gap-4",
-                "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-              )}
-            >
-              {/* Service cards will be rendered here in US-006/US-007 */}
-            </div>
-          ) : (
-            <EmptyState />
-          )}
+          <DashboardContent />
         </main>
       </div>
     </div>

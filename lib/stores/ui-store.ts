@@ -45,6 +45,8 @@ export const useUIStore = create<UIState>()(
 
 // Selectors for specific values to prevent unnecessary re-renders
 export const useFavorites = () => useUIStore((state) => state.favorites)
+export const useAllProjectSettings = () =>
+  useUIStore((state) => state.projectSettings)
 export const useProjectSettings = (port: number) =>
   useUIStore((state) => state.projectSettings[port])
 export const useToggleFavorite = () => useUIStore((state) => state.toggleFavorite)
