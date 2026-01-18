@@ -149,8 +149,8 @@ fonts: {
 **Description:** As a user, I want each running service displayed as a visual card so I can see status at a glance.
 
 **Acceptance Criteria:**
-- [ ] Client Component `components/service-card.tsx` (needs hover state)
-- [ ] Props typed and validated:
+- [x] Client Component `components/service-card.tsx` (needs hover state)
+- [x] Props typed and validated:
   ```typescript
   interface ServiceCardProps {
     port: number
@@ -161,15 +161,15 @@ fonts: {
     className?: string
   }
   ```
-- [ ] Card uses semantic tokens: `bg-card`, `border-border`, `rounded-lg`
-- [ ] Port number displayed large in monospace font
-- [ ] Colored left border/accent (customizable, default based on port)
-- [ ] Subtle glow effect using `shadow-lg` and color opacity
-- [ ] Hover state with `transition-all` and slight scale: `hover:scale-[1.02]`
-- [ ] Status indicator dot using `bg-success` (green)
-- [ ] Uses `cn()` for all conditional styling
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Card uses semantic tokens: `bg-card`, `border-border`, `rounded-lg`
+- [x] Port number displayed large in monospace font
+- [x] Colored left border/accent (customizable, default based on port)
+- [x] Subtle glow effect using `shadow-lg` and color opacity
+- [x] Hover state with `transition-all` and slight scale: `hover:scale-[1.02]`
+- [x] Status indicator dot using `bg-success` (green)
+- [x] Uses `cn()` for all conditional styling
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 

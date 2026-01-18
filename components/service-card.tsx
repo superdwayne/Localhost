@@ -1,0 +1,86 @@
+"use client"
+
+import { cn } from "@/lib/utils"
+
+interface ServiceCardProps {
+  port: number
+  process: string
+  pid: number
+  customName?: string
+  customColor?: string
+  className?: string
+}
+
+// Generate a default color based on port number
+function getDefaultColor(port: number): string {
+  const colors = [
+    "#8b5cf6", // purple/primary
+    "#06b6d4", // cyan/secondary
+    "#f59e0b", // amber/accent
+    "#22c55e", // green/success
+    "#ec4899", // pink
+    "#3b82f6", // blue
+    "#f97316", // orange
+    "#14b8a6", // teal
+  ]
+  return colors[port % colors.length]
+}
+
+export function ServiceCard({
+  port,
+  process,
+  pid,
+  customName,
+  customColor,
+  className,
+}: ServiceCardProps) {
+  const accentColor = customColor || getDefaultColor(port)
+  const displayName = customName || process
+
+  return (
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-lg border border-border bg-card p-6",
+        "transition-all duration-200 ease-out",
+        "hover:scale-[1.02] hover:bg-card-hover",
+        className
+      )}
+      style={{
+        boxShadow: `0 4px 24px -4px ${accentColor}20, 0 0 0 1px ${accentColor}10`,
+      }}
+    >
+      {/* Colored left border accent */}
+      <div
+        className="absolute left-0 top-0 h-full w-1"
+        style={{ backgroundColor: accentColor }}
+      />
+
+      {/* Status indicator dot */}
+      <div className="absolute right-4 top-4 flex items-center gap-2">
+        <span className="relative flex h-2.5 w-2.5">
+          <span
+            className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75"
+            style={{ animationDuration: "2s" }}
+          />
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success" />
+        </span>
+      </div>
+
+      {/* Port number - large monospace */}
+      <div
+        className="mb-2 font-mono text-4xl font-bold tracking-tight"
+        style={{ color: accentColor }}
+      >
+        :{port}
+      </div>
+
+      {/* Process/custom name */}
+      <h3 className="mb-1 truncate text-lg font-semibold text-foreground">
+        {displayName}
+      </h3>
+
+      {/* PID info */}
+      <p className="font-mono text-sm text-muted-foreground">PID: {pid}</p>
+    </div>
+  )
+}
