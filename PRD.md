@@ -76,9 +76,9 @@ fonts: {
 **Description:** As a user, I want the app to detect what ports are in use so I can see my running services.
 
 **Acceptance Criteria:**
-- [ ] Utility function in `lib/ports.ts` scans common dev ports
-- [ ] Scans ports: 3000-3010, 4000-4010, 5000-5010, 5173, 5174, 8000, 8080, 8888
-- [ ] Returns typed array with Zod schema validation (per API skill):
+- [x] Utility function in `lib/ports.ts` scans common dev ports
+- [x] Scans ports: 3000-3010, 4000-4010, 5000-5010, 5173, 5174, 8000, 8080, 8888
+- [x] Returns typed array with Zod schema validation (per API skill):
   ```typescript
   const PortInfoSchema = z.object({
     port: z.number(),
@@ -87,9 +87,9 @@ fonts: {
     command: z.string().optional(),
   })
   ```
-- [ ] Works on macOS using `lsof -i -P -n | grep LISTEN`
-- [ ] Handles errors gracefully (permission issues, etc.)
-- [ ] Typecheck passes
+- [x] Works on macOS using `lsof -i -P -n | grep LISTEN`
+- [x] Handles errors gracefully (permission issues, etc.)
+- [x] Typecheck passes
 
 ---
 

@@ -17,3 +17,22 @@
   - Tailwind CSS 4 uses @theme inline {} syntax for CSS variable color tokens
   - Next.js 16 is currently the latest version (was expecting 14+)
 ---
+
+## Iteration 2 - US-002: Create port scanning utility
+- What was implemented:
+  - Port scanning utility in lib/ports.ts using lsof command
+  - Zod schemas for PortInfo validation (PortInfoSchema, PortInfoArraySchema)
+  - scanPorts() async function that parses lsof output
+  - getProcessCommand() helper for getting full command by PID
+  - Scans all target ports: 3000-3010, 4000-4010, 5000-5010, 5173, 5174, 8000, 8080, 8888
+  - Graceful error handling for grep no-match, permission issues
+- Files changed:
+  - lib/ports.ts - new file with port scanning logic
+  - PRD.md - marked US-002 criteria as complete
+- Learnings for future iterations:
+  - Zod 4 is currently installed (zod@^4.3.5)
+  - lsof output format: COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME
+  - grep returns exit code 1 when no matches found - must handle this gracefully
+  - exec() with grep requires handling the "Command failed" error for empty results
+  - Use promisify(exec) for async/await pattern
+---
