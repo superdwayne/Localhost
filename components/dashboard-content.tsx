@@ -97,6 +97,7 @@ export function DashboardContent() {
                 port={port.port}
                 process={port.process}
                 pid={port.pid}
+                command={port.command}
                 customName={settings?.name}
                 customColor={settings?.color}
               />

@@ -296,14 +296,14 @@ fonts: {
 **Description:** As a user, I want to see more details about a process when needed.
 
 **Acceptance Criteria:**
-- [ ] "Details" chevron button on card
-- [ ] Expands inline panel below card content
-- [ ] Shows: full command, PID, process name
-- [ ] Collapse button to hide
-- [ ] Smooth animation using `transition-all` and `max-height`
-- [ ] Details text in `text-muted-foreground`
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] "Details" chevron button on card
+- [x] Expands inline panel below card content
+- [x] Shows: full command, PID, process name
+- [x] Collapse button to hide
+- [x] Smooth animation using `transition-all` and `max-height`
+- [x] Details text in `text-muted-foreground`
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 

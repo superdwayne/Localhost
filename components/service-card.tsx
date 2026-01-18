@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ExternalLink, Skull, Settings, Star } from "lucide-react"
+import { ExternalLink, Skull, Settings, Star, ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { ConfirmModal } from "@/components/confirm-modal"
 import { CustomizePopover } from "@/components/customize-popover"
@@ -13,6 +13,7 @@ interface ServiceCardProps {
   port: number
   process: string
   pid: number
+  command?: string
   customName?: string
   customColor?: string
   className?: string
@@ -37,12 +38,14 @@ export function ServiceCard({
   port,
   process,
   pid,
+  command,
   customName,
   customColor,
   className,
 }: ServiceCardProps) {
   const [isKillModalOpen, setIsKillModalOpen] = useState(false)
   const [isCustomizeOpen, setIsCustomizeOpen] = useState(false)
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false)
   const killProcess = useKillProcess()
   const { showToast } = useToast()
   const setProjectSetting = useSetProjectSetting()
@@ -176,6 +179,57 @@ export function ServiceCard({
             <Skull className="h-4 w-4" />
             Kill
           </button>
+        </div>
+
+        {/* Details toggle button */}
+        <button
+          onClick={() => setIsDetailsOpen(!isDetailsOpen)}
+          className={cn(
+            "mt-4 flex w-full items-center justify-center gap-1 py-1 text-sm text-muted-foreground",
+            "transition-colors hover:text-foreground",
+            "active:scale-95"
+          )}
+          aria-label={isDetailsOpen ? "Hide details" : "Show details"}
+          aria-expanded={isDetailsOpen}
+        >
+          <span>{isDetailsOpen ? "Hide" : "Details"}</span>
+          <ChevronDown
+            className={cn(
+              "h-4 w-4 transition-transform duration-200",
+              isDetailsOpen && "rotate-180"
+            )}
+          />
+        </button>
+
+        {/* Expandable details panel */}
+        <div
+          className={cn(
+            "overflow-hidden transition-all duration-200 ease-out",
+            isDetailsOpen ? "max-h-40 opacity-100" : "max-h-0 opacity-0"
+          )}
+        >
+          <div className="mt-2 space-y-2 border-t border-border pt-3">
+            <div>
+              <span className="text-xs font-medium text-muted-foreground">
+                Process
+              </span>
+              <p className="font-mono text-sm text-muted-foreground">{process}</p>
+            </div>
+            <div>
+              <span className="text-xs font-medium text-muted-foreground">PID</span>
+              <p className="font-mono text-sm text-muted-foreground">{pid}</p>
+            </div>
+            {command && (
+              <div>
+                <span className="text-xs font-medium text-muted-foreground">
+                  Command
+                </span>
+                <p className="break-all font-mono text-sm text-muted-foreground">
+                  {command}
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
