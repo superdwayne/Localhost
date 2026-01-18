@@ -97,14 +97,14 @@ fonts: {
 **Description:** As a frontend, I need an API to fetch current port/process data following API skill patterns.
 
 **Acceptance Criteria:**
-- [ ] GET `/api/ports` route handler in `app/api/ports/route.ts`
-- [ ] Returns JSON array of active ports with proper types
-- [ ] Uses Zod for response validation (per API skill)
-- [ ] Proper error handling with correct status codes:
+- [x] GET `/api/ports` route handler in `app/api/ports/route.ts`
+- [x] Returns JSON array of active ports with proper types
+- [x] Uses Zod for response validation (per API skill)
+- [x] Proper error handling with correct status codes:
   - 200: Success with port data
   - 500: Server error with message
-- [ ] Response time under 2 seconds
-- [ ] Typecheck passes
+- [x] Response time under 2 seconds
+- [x] Typecheck passes
 
 ---
 
