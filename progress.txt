@@ -70,3 +70,94 @@
   - Export individual selectors as hooks for better re-render optimization
   - useUIStore((state) => state.specificValue) pattern prevents unnecessary re-renders
 ---
+
+## Iteration 5 - US-005: Design and build main dashboard layout
+- What was implemented:
+  - Server Component page.tsx as the main dashboard
+  - Full-screen dark theme with gradient background overlay (primary/5 -> background -> secondary/5)
+  - Header with "Localhost" title in monospace font and subtitle
+  - CSS grid for service cards (responsive: 1 col -> 2 col sm -> 3 col lg -> 4 col xl)
+  - EmptyState component in components/empty-state.tsx
+  - All conditional classes using cn() utility
+  - Only semantic color tokens used (no hardcoded colors)
+- Files changed:
+  - app/page.tsx - complete rewrite with dashboard layout
+  - components/empty-state.tsx - new file for empty state display
+  - PRD.md - marked US-005 criteria as complete
+- Learnings for future iterations:
+  - Fixed gradient overlay with -z-10 works well for background effects
+  - Use max-w-7xl with auto margins for centered container layouts
+  - Services array as placeholder for US-007 data fetching
+  - Build command works well for verifying compilation when dev server is tricky to test
+---
+
+## Iteration 6 - US-006: Build service card component
+- What was implemented:
+  - Client Component in components/service-card.tsx
+  - TypeScript interface for ServiceCardProps (port, process, pid, customName, customColor, className)
+  - getDefaultColor() helper function that generates colors based on port number (cycles through 8 colors)
+  - Semantic tokens used: bg-card, border-border, rounded-lg, bg-card-hover, text-foreground, text-muted-foreground
+  - Port number displayed large in monospace font (text-4xl font-mono)
+  - Colored left border accent bar (customizable via customColor prop or auto-generated)
+  - Subtle glow effect using inline style with boxShadow and color opacity (20% and 10%)
+  - Hover state with transition-all duration-200 and hover:scale-[1.02]
+  - Animated status indicator dot using bg-success with ping animation
+  - All styling uses cn() utility for conditional classes
+- Files changed:
+  - components/service-card.tsx - new client component
+  - PRD.md - marked US-006 criteria as complete
+- Learnings for future iterations:
+  - Use inline style for boxShadow with dynamic colors since Tailwind can't handle template strings
+  - Animated ping effect works well with relative/absolute positioning and reduced opacity on ping layer
+  - Port modulo color array gives consistent colors per port number
+  - truncate class is useful for long process names to prevent overflow
+---
+
+## Iteration 7 - US-007: Fetch and display ports with TanStack Query
+- What was implemented:
+  - TanStack Query setup in lib/providers.tsx with QueryClientProvider
+  - Providers wrapping children in layout.tsx
+  - Custom hook usePortsQuery() in lib/hooks/use-ports.ts with 5s auto-refresh
+  - SkeletonCard component with shimmer animation in components/skeleton-card.tsx
+  - ErrorState component with retry button in components/error-state.tsx
+  - DashboardContent client component that uses the hook and renders service cards
+  - Added useAllProjectSettings selector to ui-store.ts for accessing all settings
+  - Added shimmer keyframe animation to globals.css
+- Files changed:
+  - lib/providers.tsx - new file with QueryClientProvider
+  - lib/hooks/use-ports.ts - new file with usePortsQuery hook
+  - components/skeleton-card.tsx - new loading skeleton component
+  - components/error-state.tsx - new error state component
+  - components/dashboard-content.tsx - new client component for dashboard
+  - app/layout.tsx - added Providers wrapper
+  - app/page.tsx - simplified to use DashboardContent
+  - lib/stores/ui-store.ts - added useAllProjectSettings selector
+  - app/globals.css - added shimmer keyframe animation
+  - package.json - added @tanstack/react-query dependency
+  - PRD.md - marked US-007 criteria as complete
+- Learnings for future iterations:
+  - TanStack Query uses useState(() => new QueryClient(...)) pattern for client components
+  - Need to create a client component wrapper to use hooks that fetch data
+  - Server Components can't use hooks, so data fetching must be in client components
+  - Zustand selectors that take a parameter (useProjectSettings(port)) vs no parameter (useAllProjectSettings()) have different use cases
+  - Custom CSS keyframes can be used with Tailwind's animate-[] syntax
+---
+
+## Iteration 8 - US-008: Add "Open in Browser" action to cards
+- What was implemented:
+  - "Open in Browser" button on ServiceCard component
+  - Button uses semantic tokens (bg-primary, hover:bg-primary/90)
+  - ExternalLink icon from lucide-react
+  - Opens http://localhost:{port} in new tab using window.open()
+  - Smooth transition with transition-colors class
+  - Accessible with proper aria-label
+  - Active state with active:scale-95 for button press feedback
+- Files changed:
+  - components/service-card.tsx - added button with ExternalLink icon and window.open handler
+  - package.json - added lucide-react dependency
+- Learnings for future iterations:
+  - lucide-react provides consistent, well-designed icons for React projects
+  - Button pattern: bg-primary px-3 py-1.5 rounded-md with hover:bg-primary/90 works well
+  - Use cn() for button classes to allow conditional styling
+  - window.open(url, "_blank") opens a new tab
+---

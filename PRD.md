@@ -199,13 +199,13 @@ fonts: {
 **Description:** As a user, I want to quickly open a running service in my browser.
 
 **Acceptance Criteria:**
-- [ ] Button component using semantic tokens (`bg-primary`, `hover:bg-primary/90`)
-- [ ] External link icon from Lucide React
-- [ ] Opens `http://localhost:{port}` in new tab via `window.open()`
-- [ ] Button has `transition-colors` for smooth hover (per Styling skill)
-- [ ] Accessible: proper `aria-label`
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Button component using semantic tokens (`bg-primary`, `hover:bg-primary/90`)
+- [x] External link icon from Lucide React
+- [x] Opens `http://localhost:{port}` in new tab via `window.open()`
+- [x] Button has `transition-colors` for smooth hover (per Styling skill)
+- [x] Accessible: proper `aria-label`
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 

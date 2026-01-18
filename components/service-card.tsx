@@ -1,5 +1,6 @@
 "use client"
 
+import { ExternalLink } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface ServiceCardProps {
@@ -81,6 +82,22 @@ export function ServiceCard({
 
       {/* PID info */}
       <p className="font-mono text-sm text-muted-foreground">PID: {pid}</p>
+
+      {/* Action buttons */}
+      <div className="mt-4 flex gap-2">
+        <button
+          onClick={() => window.open(`http://localhost:${port}`, "_blank")}
+          className={cn(
+            "flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white",
+            "transition-colors hover:bg-primary/90",
+            "active:scale-95"
+          )}
+          aria-label={`Open localhost:${port} in browser`}
+        >
+          <ExternalLink className="h-4 w-4" />
+          Open
+        </button>
+      </div>
     </div>
   )
 }
