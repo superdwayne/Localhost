@@ -232,16 +232,16 @@ fonts: {
 **Description:** As a user, I want to kill a process with a safety confirmation.
 
 **Acceptance Criteria:**
-- [ ] Kill button styled with `bg-destructive` token (red)
-- [ ] Confirmation modal component (`components/confirm-modal.tsx`)
-- [ ] Modal uses `bg-card`, `border-border`, proper spacing
-- [ ] Modal shows: "Kill process on port {X}?"
-- [ ] Confirm button triggers API call, invalidates TanStack Query cache
-- [ ] Cancel button closes modal
-- [ ] Toast notification for success/error (simple div, not a library)
-- [ ] Uses `cn()` for all conditional classes
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Kill button styled with `bg-destructive` token (red)
+- [x] Confirmation modal component (`components/confirm-modal.tsx`)
+- [x] Modal uses `bg-card`, `border-border`, proper spacing
+- [x] Modal shows: "Kill process on port {X}?"
+- [x] Confirm button triggers API call, invalidates TanStack Query cache
+- [x] Cancel button closes modal
+- [x] Toast notification for success/error (simple div, not a library)
+- [x] Uses `cn()` for all conditional classes
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 

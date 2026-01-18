@@ -1,7 +1,11 @@
 "use client"
 
-import { ExternalLink } from "lucide-react"
+import { useState } from "react"
+import { ExternalLink, Skull } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { ConfirmModal } from "@/components/confirm-modal"
+import { useKillProcess } from "@/lib/hooks/use-kill-process"
+import { useToast } from "@/components/toast"
 
 interface ServiceCardProps {
   port: number
@@ -35,69 +39,108 @@ export function ServiceCard({
   customColor,
   className,
 }: ServiceCardProps) {
+  const [isKillModalOpen, setIsKillModalOpen] = useState(false)
+  const killProcess = useKillProcess()
+  const { showToast } = useToast()
+
   const accentColor = customColor || getDefaultColor(port)
   const displayName = customName || process
 
+  const handleKill = async () => {
+    try {
+      await killProcess.mutateAsync(pid)
+      showToast("success", `Process on port ${port} killed successfully`)
+      setIsKillModalOpen(false)
+    } catch (error) {
+      showToast("error", error instanceof Error ? error.message : "Failed to kill process")
+    }
+  }
+
   return (
-    <div
-      className={cn(
-        "relative overflow-hidden rounded-lg border border-border bg-card p-6",
-        "transition-all duration-200 ease-out",
-        "hover:scale-[1.02] hover:bg-card-hover",
-        className
-      )}
-      style={{
-        boxShadow: `0 4px 24px -4px ${accentColor}20, 0 0 0 1px ${accentColor}10`,
-      }}
-    >
-      {/* Colored left border accent */}
+    <>
       <div
-        className="absolute left-0 top-0 h-full w-1"
-        style={{ backgroundColor: accentColor }}
-      />
-
-      {/* Status indicator dot */}
-      <div className="absolute right-4 top-4 flex items-center gap-2">
-        <span className="relative flex h-2.5 w-2.5">
-          <span
-            className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75"
-            style={{ animationDuration: "2s" }}
-          />
-          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success" />
-        </span>
-      </div>
-
-      {/* Port number - large monospace */}
-      <div
-        className="mb-2 font-mono text-4xl font-bold tracking-tight"
-        style={{ color: accentColor }}
+        className={cn(
+          "relative overflow-hidden rounded-lg border border-border bg-card p-6",
+          "transition-all duration-200 ease-out",
+          "hover:scale-[1.02] hover:bg-card-hover",
+          className
+        )}
+        style={{
+          boxShadow: `0 4px 24px -4px ${accentColor}20, 0 0 0 1px ${accentColor}10`,
+        }}
       >
-        :{port}
-      </div>
+        {/* Colored left border accent */}
+        <div
+          className="absolute left-0 top-0 h-full w-1"
+          style={{ backgroundColor: accentColor }}
+        />
 
-      {/* Process/custom name */}
-      <h3 className="mb-1 truncate text-lg font-semibold text-foreground">
-        {displayName}
-      </h3>
+        {/* Status indicator dot */}
+        <div className="absolute right-4 top-4 flex items-center gap-2">
+          <span className="relative flex h-2.5 w-2.5">
+            <span
+              className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75"
+              style={{ animationDuration: "2s" }}
+            />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success" />
+          </span>
+        </div>
 
-      {/* PID info */}
-      <p className="font-mono text-sm text-muted-foreground">PID: {pid}</p>
-
-      {/* Action buttons */}
-      <div className="mt-4 flex gap-2">
-        <button
-          onClick={() => window.open(`http://localhost:${port}`, "_blank")}
-          className={cn(
-            "flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white",
-            "transition-colors hover:bg-primary/90",
-            "active:scale-95"
-          )}
-          aria-label={`Open localhost:${port} in browser`}
+        {/* Port number - large monospace */}
+        <div
+          className="mb-2 font-mono text-4xl font-bold tracking-tight"
+          style={{ color: accentColor }}
         >
-          <ExternalLink className="h-4 w-4" />
-          Open
-        </button>
+          :{port}
+        </div>
+
+        {/* Process/custom name */}
+        <h3 className="mb-1 truncate text-lg font-semibold text-foreground">
+          {displayName}
+        </h3>
+
+        {/* PID info */}
+        <p className="font-mono text-sm text-muted-foreground">PID: {pid}</p>
+
+        {/* Action buttons */}
+        <div className="mt-4 flex gap-2">
+          <button
+            onClick={() => window.open(`http://localhost:${port}`, "_blank")}
+            className={cn(
+              "flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white",
+              "transition-colors hover:bg-primary/90",
+              "active:scale-95"
+            )}
+            aria-label={`Open localhost:${port} in browser`}
+          >
+            <ExternalLink className="h-4 w-4" />
+            Open
+          </button>
+          <button
+            onClick={() => setIsKillModalOpen(true)}
+            className={cn(
+              "flex items-center gap-2 rounded-md bg-destructive px-3 py-1.5 text-sm font-medium text-white",
+              "transition-colors hover:bg-destructive/90",
+              "active:scale-95"
+            )}
+            aria-label={`Kill process on port ${port}`}
+          >
+            <Skull className="h-4 w-4" />
+            Kill
+          </button>
+        </div>
       </div>
-    </div>
+
+      <ConfirmModal
+        isOpen={isKillModalOpen}
+        onClose={() => setIsKillModalOpen(false)}
+        onConfirm={handleKill}
+        title="Kill Process"
+        message={`Kill process on port ${port}?`}
+        confirmLabel="Kill"
+        cancelLabel="Cancel"
+        isLoading={killProcess.isPending}
+      />
+    </>
   )
 }
