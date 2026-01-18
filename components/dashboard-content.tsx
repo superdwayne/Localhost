@@ -1,16 +1,31 @@
 "use client"
 
+import { useState, useMemo } from "react"
 import { cn } from "@/lib/utils"
 import { usePortsQuery } from "@/lib/hooks/use-ports"
 import { ServiceCard } from "@/components/service-card"
 import { SkeletonCard } from "@/components/skeleton-card"
 import { ErrorState } from "@/components/error-state"
 import { EmptyState } from "@/components/empty-state"
+import { SearchInput } from "@/components/search-input"
 import { useAllProjectSettings } from "@/lib/stores/ui-store"
 
 export function DashboardContent() {
   const { data: ports, isLoading, error, refetch } = usePortsQuery()
   const projectSettings = useAllProjectSettings()
+  const [filter, setFilter] = useState("")
+
+  // Filter ports by port number or custom name
+  const filteredPorts = useMemo(() => {
+    if (!ports || !filter.trim()) return ports || []
+
+    const searchTerm = filter.toLowerCase().trim()
+    return ports.filter((port) => {
+      const portStr = port.port.toString()
+      const customName = projectSettings[port.port]?.name?.toLowerCase() || ""
+      return portStr.includes(searchTerm) || customName.includes(searchTerm)
+    })
+  }, [ports, filter, projectSettings])
 
   if (isLoading) {
     return (
@@ -41,26 +56,50 @@ export function DashboardContent() {
     return <EmptyState />
   }
 
+  const totalCount = ports.length
+  const filteredCount = filteredPorts.length
+
   return (
-    <div
-      className={cn(
-        "grid gap-4",
-        "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+    <div className="space-y-4">
+      {/* Search and count header */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+        <SearchInput
+          value={filter}
+          onChange={setFilter}
+          className="sm:max-w-xs"
+        />
+        <span className="text-sm text-muted-foreground">
+          Showing {filteredCount} of {totalCount} service{totalCount !== 1 ? "s" : ""}
+        </span>
+      </div>
+
+      {/* Service cards grid */}
+      {filteredPorts.length === 0 ? (
+        <div className="text-center py-12 text-muted-foreground">
+          No services match your filter
+        </div>
+      ) : (
+        <div
+          className={cn(
+            "grid gap-4",
+            "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          )}
+        >
+          {filteredPorts.map((port) => {
+            const settings = projectSettings[port.port]
+            return (
+              <ServiceCard
+                key={port.port}
+                port={port.port}
+                process={port.process}
+                pid={port.pid}
+                customName={settings?.name}
+                customColor={settings?.color}
+              />
+            )
+          })}
+        </div>
       )}
-    >
-      {ports.map((port) => {
-        const settings = projectSettings[port.port]
-        return (
-          <ServiceCard
-            key={port.port}
-            port={port.port}
-            process={port.process}
-            pid={port.pid}
-            customName={settings?.name}
-            customColor={settings?.color}
-          />
-        )
-      })}
     </div>
   )
 }

@@ -265,14 +265,14 @@ fonts: {
 **Description:** As a user, I want to quickly filter to specific ports.
 
 **Acceptance Criteria:**
-- [ ] Search input at top of dashboard
-- [ ] Filters cards by port number OR custom name
-- [ ] Clear button (X icon) resets filter
-- [ ] Shows count: "Showing X of Y services"
-- [ ] Filter state in component (useState) - not global (per State skill)
-- [ ] Input uses semantic tokens (`bg-card`, `border-border`, `focus:ring-primary`)
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Search input at top of dashboard
+- [x] Filters cards by port number OR custom name
+- [x] Clear button (X icon) resets filter
+- [x] Shows count: "Showing X of Y services"
+- [x] Filter state in component (useState) - not global (per State skill)
+- [x] Input uses semantic tokens (`bg-card`, `border-border`, `focus:ring-primary`)
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 
