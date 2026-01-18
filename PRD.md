@@ -132,16 +132,16 @@ fonts: {
 **Description:** As a user, I want a beautiful dashboard that feels premium and creative.
 
 **Acceptance Criteria:**
-- [ ] Server Component for layout (`app/page.tsx`) - per Frontend skill
-- [ ] Full-screen dark theme with gradient background using semantic tokens
-- [ ] Header with app title "Localhost" in monospace font
-- [ ] Main content area with CSS grid for service cards
-- [ ] Uses `cn()` for all conditional classes (per Styling skill)
-- [ ] No hardcoded colors - only semantic tokens (`bg-background`, `text-foreground`)
-- [ ] Empty state component when no services running
-- [ ] Responsive layout using Tailwind breakpoints (`md:`, `lg:`)
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Server Component for layout (`app/page.tsx`) - per Frontend skill
+- [x] Full-screen dark theme with gradient background using semantic tokens
+- [x] Header with app title "Localhost" in monospace font
+- [x] Main content area with CSS grid for service cards
+- [x] Uses `cn()` for all conditional classes (per Styling skill)
+- [x] No hardcoded colors - only semantic tokens (`bg-background`, `text-foreground`)
+- [x] Empty state component when no services running
+- [x] Responsive layout using Tailwind breakpoints (`md:`, `lg:`)
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 
