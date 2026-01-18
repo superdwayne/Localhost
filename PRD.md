@@ -213,18 +213,18 @@ fonts: {
 **Description:** As a user, I want to stop a process to free up a port.
 
 **Acceptance Criteria:**
-- [ ] POST `/api/ports/kill/route.ts` route handler
-- [ ] Zod validation for request body (per API skill):
+- [x] POST `/api/ports/kill/route.ts` route handler
+- [x] Zod validation for request body (per API skill):
   ```typescript
   const KillRequestSchema = z.object({ pid: z.number() })
   ```
-- [ ] Kills process using Node.js `process.kill(pid, 'SIGTERM')`
-- [ ] Returns proper status codes:
+- [x] Kills process using Node.js `process.kill(pid, 'SIGTERM')`
+- [x] Returns proper status codes:
   - 200: Process killed successfully
   - 400: Invalid request (Zod validation failed)
   - 404: Process not found
   - 500: Kill failed
-- [ ] Typecheck passes
+- [x] Typecheck passes
 
 ---
 
