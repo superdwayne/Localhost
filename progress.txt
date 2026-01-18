@@ -161,3 +161,65 @@
   - Use cn() for button classes to allow conditional styling
   - window.open(url, "_blank") opens a new tab
 ---
+
+## Iteration 9 - US-009: Create kill process API endpoint
+- What was implemented:
+  - POST /api/ports/kill route handler in app/api/ports/kill/route.ts
+  - Zod validation for request body using KillRequestSchema (pid: number, int, positive)
+  - processExists() helper that uses process.kill(pid, 0) to check if process exists
+  - Kills process using process.kill(pid, 'SIGTERM') for graceful shutdown
+  - Proper error handling with status codes: 200 (success), 400 (invalid request), 404 (not found), 500 (kill failed)
+  - Response and error schemas with TypeScript types exported
+- Files changed:
+  - app/api/ports/kill/route.ts - new API route handler
+  - PRD.md - marked US-009 criteria as complete
+- Learnings for future iterations:
+  - Zod 4 uses validation.error.message instead of validation.error.errors.map()
+  - process.kill(pid, 0) is a trick to check if a process exists without killing it
+  - NodeJS.ErrnoException type for typed error handling (error.code === 'EPERM', 'ESRCH')
+  - SIGTERM is the graceful shutdown signal (could fallback to SIGKILL for force kill if needed)
+---
+
+## Iteration 10 - US-010: Add "Kill" button with confirmation modal
+- What was implemented:
+  - ConfirmModal component in components/confirm-modal.tsx with keyboard support (Escape to close), focus management, loading state
+  - ToastProvider and useToast hook in components/toast.tsx for success/error notifications
+  - useKillProcess hook in lib/hooks/use-kill-process.ts with TanStack Query useMutation and cache invalidation
+  - Kill button on ServiceCard styled with bg-destructive (red)
+  - Modal shows "Kill process on port {X}?" message
+  - Toast slides in from bottom-right with auto-dismiss after 4 seconds
+  - All components use cn() for conditional classes and semantic tokens
+- Files changed:
+  - components/confirm-modal.tsx - new modal component
+  - components/toast.tsx - new toast notification system
+  - lib/hooks/use-kill-process.ts - new mutation hook
+  - components/service-card.tsx - added kill button and modal integration
+  - lib/providers.tsx - added ToastProvider wrapper
+  - PRD.md - marked US-010 criteria as complete
+- Learnings for future iterations:
+  - TanStack Query useMutation with onSuccess callback for cache invalidation works well
+  - React Context is appropriate for simple toast state that needs to be accessible throughout the app
+  - useCallback for stable function references in context providers
+  - animate-in fade-in zoom-in-95 are Tailwind CSS animation utilities for modal entry
+  - Skull icon from lucide-react for kill button matches the destructive action theme
+---
+
+## Iteration 11 - US-011: Add project customization popover
+- What was implemented:
+  - CustomizePopover component in components/customize-popover.tsx
+  - Settings icon button on each ServiceCard (gear icon from lucide-react)
+  - Text input for custom project name with placeholder
+  - Color picker with 8 preset colors matching the design system
+  - Save updates Zustand store via useSetProjectSetting selector
+  - Click outside and Escape key close the popover
+  - Popover uses animate-in fade-in slide-in-from-top-2 for smooth entry
+- Files changed:
+  - components/customize-popover.tsx - new popover component
+  - components/service-card.tsx - added Settings icon button and popover integration
+- Learnings for future iterations:
+  - Use relative positioning on the parent of the popover for proper positioning
+  - Settings icon is more intuitive than Edit icon for customization
+  - ring-offset-card ensures the color picker selection ring has proper spacing on dark backgrounds
+  - slide-in-from-top-2 animation works well for dropdown-style popovers
+  - Click outside detection uses mousedown event for better UX
+---

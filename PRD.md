@@ -249,15 +249,15 @@ fonts: {
 **Description:** As a user, I want to give my projects custom names and colors so I can identify them easily.
 
 **Acceptance Criteria:**
-- [ ] Edit icon button on each card
-- [ ] Popover/dropdown component for editing (`components/customize-popover.tsx`)
-- [ ] Text input for custom project name
-- [ ] Color picker with 8 preset colors (matching design system)
-- [ ] Save updates Zustand store (persisted to localStorage)
-- [ ] Card immediately reflects custom name and border color
-- [ ] Uses selectors to prevent unnecessary re-renders (per State skill)
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Edit icon button on each card
+- [x] Popover/dropdown component for editing (`components/customize-popover.tsx`)
+- [x] Text input for custom project name
+- [x] Color picker with 8 preset colors (matching design system)
+- [x] Save updates Zustand store (persisted to localStorage)
+- [x] Card immediately reflects custom name and border color
+- [x] Uses selectors to prevent unnecessary re-renders (per State skill)
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 

@@ -1,11 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { ExternalLink, Skull } from "lucide-react"
+import { ExternalLink, Skull, Settings } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { ConfirmModal } from "@/components/confirm-modal"
+import { CustomizePopover } from "@/components/customize-popover"
 import { useKillProcess } from "@/lib/hooks/use-kill-process"
 import { useToast } from "@/components/toast"
+import { useSetProjectSetting } from "@/lib/stores/ui-store"
 
 interface ServiceCardProps {
   port: number
@@ -40,11 +42,17 @@ export function ServiceCard({
   className,
 }: ServiceCardProps) {
   const [isKillModalOpen, setIsKillModalOpen] = useState(false)
+  const [isCustomizeOpen, setIsCustomizeOpen] = useState(false)
   const killProcess = useKillProcess()
   const { showToast } = useToast()
+  const setProjectSetting = useSetProjectSetting()
 
   const accentColor = customColor || getDefaultColor(port)
   const displayName = customName || process
+
+  const handleSaveSettings = (settings: { name?: string; color?: string }) => {
+    setProjectSetting(port, settings)
+  }
 
   const handleKill = async () => {
     try {
@@ -75,8 +83,31 @@ export function ServiceCard({
           style={{ backgroundColor: accentColor }}
         />
 
-        {/* Status indicator dot */}
+        {/* Status indicator and edit button */}
         <div className="absolute right-4 top-4 flex items-center gap-2">
+          {/* Edit button */}
+          <div className="relative">
+            <button
+              onClick={() => setIsCustomizeOpen(!isCustomizeOpen)}
+              className={cn(
+                "rounded p-1 text-muted-foreground",
+                "transition-colors hover:bg-card-hover hover:text-foreground",
+                isCustomizeOpen && "bg-card-hover text-foreground"
+              )}
+              aria-label={`Customize port ${port}`}
+            >
+              <Settings className="h-4 w-4" />
+            </button>
+            <CustomizePopover
+              isOpen={isCustomizeOpen}
+              onClose={() => setIsCustomizeOpen(false)}
+              port={port}
+              currentName={customName}
+              currentColor={customColor}
+              onSave={handleSaveSettings}
+            />
+          </div>
+          {/* Status indicator dot */}
           <span className="relative flex h-2.5 w-2.5">
             <span
               className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75"
