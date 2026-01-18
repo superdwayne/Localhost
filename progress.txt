@@ -36,3 +36,37 @@
   - exec() with grep requires handling the "Command failed" error for empty results
   - Use promisify(exec) for async/await pattern
 ---
+
+## Iteration 3 - US-003: Create API endpoint for port data
+- What was implemented:
+  - GET /api/ports route handler in app/api/ports/route.ts
+  - Returns JSON with success boolean and data array
+  - Zod validation for response using PortsResponseSchema and ErrorResponseSchema
+  - Proper error handling: 200 for success, 500 for errors
+  - Response time ~550ms (well under 2 second requirement)
+- Files changed:
+  - app/api/ports/route.ts - new API route handler
+  - PRD.md - marked US-003 criteria as complete
+- Learnings for future iterations:
+  - Next.js 16 route handlers use NextResponse.json() for JSON responses
+  - Use `satisfies` keyword for type-safe inline objects
+  - Import path alias @/lib/ports works out of the box
+  - API responses should wrap data in a success/data pattern for consistency
+---
+
+## Iteration 4 - US-004: Create Zustand store for UI state
+- What was implemented:
+  - Zustand store in lib/stores/ui-store.ts
+  - Persisted to localStorage using persist middleware with key 'localhost-manager-ui'
+  - State shape with favorites array and projectSettings record
+  - toggleFavorite and setProjectSetting actions
+  - Selectors for specific values: useFavorites, useProjectSettings, useToggleFavorite, useSetProjectSetting
+- Files changed:
+  - lib/stores/ui-store.ts - new Zustand store file
+  - package.json - added zustand dependency
+  - PRD.md - marked US-004 criteria as complete
+- Learnings for future iterations:
+  - Zustand persist middleware requires wrapping the store config: create<State>()(persist(...))
+  - Export individual selectors as hooks for better re-render optimization
+  - useUIStore((state) => state.specificValue) pattern prevents unnecessary re-renders
+---

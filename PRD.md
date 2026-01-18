@@ -112,9 +112,9 @@ fonts: {
 **Description:** As a developer, I need global state management for UI preferences following State skill patterns.
 
 **Acceptance Criteria:**
-- [ ] Store in `lib/stores/ui-store.ts` using Zustand
-- [ ] Persisted to localStorage using `persist` middleware (per State skill)
-- [ ] State shape:
+- [x] Store in `lib/stores/ui-store.ts` using Zustand
+- [x] Persisted to localStorage using `persist` middleware (per State skill)
+- [x] State shape:
   ```typescript
   interface UIState {
     favorites: number[]  // favorited port numbers
@@ -123,8 +123,8 @@ fonts: {
     setProjectSetting: (port: number, settings: { name?: string; color?: string }) => void
   }
   ```
-- [ ] Selectors for specific values to prevent unnecessary re-renders
-- [ ] Typecheck passes
+- [x] Selectors for specific values to prevent unnecessary re-renders
+- [x] Typecheck passes
 
 ---
 
