@@ -1,0 +1,19 @@
+## Iteration 1 - US-001: Initialize Next.js project with Tailwind CSS
+- What was implemented:
+  - Next.js 14+ project scaffolded with App Router
+  - Tailwind CSS 4 configured with CSS variables for theming
+  - Dark theme as default with semantic color tokens (background, foreground, card, primary, secondary, accent, muted, border, destructive, success)
+  - cn() utility created in lib/utils.ts using clsx and tailwind-merge
+  - Base layout with dark background using semantic tokens
+  - Project configured to run on port 4000
+- Files changed:
+  - package.json - project setup, dev/start scripts with port 4000
+  - app/globals.css - semantic color tokens
+  - app/layout.tsx - dark theme layout with bg-background text-foreground
+  - lib/utils.ts - cn() utility function
+- Learnings for future iterations:
+  - create-next-app fails if directory name has capital letters; workaround is to create in temp dir and move
+  - Use --yes flag with create-next-app to skip interactive prompts
+  - Tailwind CSS 4 uses @theme inline {} syntax for CSS variable color tokens
+  - Next.js 16 is currently the latest version (was expecting 14+)
+---
