@@ -1,265 +1,125 @@
-## Iteration 1 - US-001: Initialize Next.js project with Tailwind CSS
+# Progress Log
+
+## US-001: Expand port scanning range to 3000-9000
 - What was implemented:
-  - Next.js 14+ project scaffolded with App Router
-  - Tailwind CSS 4 configured with CSS variables for theming
-  - Dark theme as default with semantic color tokens (background, foreground, card, primary, secondary, accent, muted, border, destructive, success)
-  - cn() utility created in lib/utils.ts using clsx and tailwind-merge
-  - Base layout with dark background using semantic tokens
-  - Project configured to run on port 4000
+  - Replaced TARGET_PORTS array with PORT_RANGE object { min: 3000, max: 9000 }
+  - Added isPortInRange() helper function for efficient range checking
+  - Updated parseLsofOutput() to use range check instead of array lookup
 - Files changed:
-  - package.json - project setup, dev/start scripts with port 4000
-  - app/globals.css - semantic color tokens
-  - app/layout.tsx - dark theme layout with bg-background text-foreground
-  - lib/utils.ts - cn() utility function
-- Learnings for future iterations:
-  - create-next-app fails if directory name has capital letters; workaround is to create in temp dir and move
-  - Use --yes flag with create-next-app to skip interactive prompts
-  - Tailwind CSS 4 uses @theme inline {} syntax for CSS variable color tokens
-  - Next.js 16 is currently the latest version (was expecting 14+)
+  - lib/ports.ts - replaced port list with range-based filtering
+- Learnings:
+  - Range-based filtering is more efficient than array includes() for large ranges
+
 ---
 
-## Iteration 2 - US-002: Create port scanning utility
+## US-002 & US-003: SSH Types, Schemas, and Detection
 - What was implemented:
-  - Port scanning utility in lib/ports.ts using lsof command
-  - Zod schemas for PortInfo validation (PortInfoSchema, PortInfoArraySchema)
-  - scanPorts() async function that parses lsof output
-  - getProcessCommand() helper for getting full command by PID
-  - Scans all target ports: 3000-3010, 4000-4010, 5000-5010, 5173, 5174, 8000, 8080, 8888
-  - Graceful error handling for grep no-match, permission issues
+  - Created lib/ssh.ts with full SSH detection and type system
+  - SSHTunnel interface for port forward mappings (localPort, remoteHost, remotePort, direction)
+  - SSHConnection interface with: pid, remoteHost, remoteUser, tunnels, startTime, uptime, command, remoteIp
+  - Zod schemas for validation (SSHTunnelSchema, SSHConnectionSchema, SSHConnectionArraySchema)
+  - scanSSHConnections() function using `ps aux | grep ssh` and `lsof` for connection details
+  - parseTunnels() for extracting -L and -R tunnel flags from commands
+  - parseUserHost() for extracting user@host from SSH commands
+  - calculateUptime() for human-readable duration formatting
 - Files changed:
-  - lib/ports.ts - new file with port scanning logic
-  - PRD.md - marked US-002 criteria as complete
-- Learnings for future iterations:
-  - Zod 4 is currently installed (zod@^4.3.5)
-  - lsof output format: COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME
-  - grep returns exit code 1 when no matches found - must handle this gracefully
-  - exec() with grep requires handling the "Command failed" error for empty results
-  - Use promisify(exec) for async/await pattern
+  - lib/ssh.ts - new file with all SSH types and detection logic
+- Learnings:
+  - SSH command parsing requires careful filtering of ssh-agent, sshd, and other non-connection processes
+  - Tunnel flags (-L, -R) have specific formats that need regex parsing
+
 ---
 
-## Iteration 3 - US-003: Create API endpoint for port data
+## US-004 & US-005: SSH API Endpoints
 - What was implemented:
-  - GET /api/ports route handler in app/api/ports/route.ts
-  - Returns JSON with success boolean and data array
-  - Zod validation for response using PortsResponseSchema and ErrorResponseSchema
-  - Proper error handling: 200 for success, 500 for errors
-  - Response time ~550ms (well under 2 second requirement)
+  - GET /api/ssh - returns array of SSH connections with Zod validation
+  - POST /api/ssh/disconnect - disconnects SSH session by PID with safety checks
+  - Validates PID belongs to SSH process before killing (security measure)
+  - Uses SIGTERM for graceful disconnect, SIGKILL as fallback
 - Files changed:
-  - app/api/ports/route.ts - new API route handler
-  - PRD.md - marked US-003 criteria as complete
-- Learnings for future iterations:
-  - Next.js 16 route handlers use NextResponse.json() for JSON responses
-  - Use `satisfies` keyword for type-safe inline objects
-  - Import path alias @/lib/ports works out of the box
-  - API responses should wrap data in a success/data pattern for consistency
+  - app/api/ssh/route.ts - new endpoint for fetching SSH connections
+  - app/api/ssh/disconnect/route.ts - new endpoint for disconnecting sessions
+- Learnings:
+  - Important to verify PID belongs to SSH before terminating (security)
+  - Pattern matches existing /api/ports/* structure for consistency
+
 ---
 
-## Iteration 4 - US-004: Create Zustand store for UI state
+## US-006: useSSH React Query Hook
 - What was implemented:
-  - Zustand store in lib/stores/ui-store.ts
-  - Persisted to localStorage using persist middleware with key 'localhost-manager-ui'
-  - State shape with favorites array and projectSettings record
-  - toggleFavorite and setProjectSetting actions
-  - Selectors for specific values: useFavorites, useProjectSettings, useToggleFavorite, useSetProjectSetting
+  - useSSHQuery() hook with 5-second auto-refresh (matching ports)
+  - useDisconnectSSH() mutation hook with cache invalidation
+  - Response type definitions matching API schemas
 - Files changed:
-  - lib/stores/ui-store.ts - new Zustand store file
-  - package.json - added zustand dependency
-  - PRD.md - marked US-004 criteria as complete
-- Learnings for future iterations:
-  - Zustand persist middleware requires wrapping the store config: create<State>()(persist(...))
-  - Export individual selectors as hooks for better re-render optimization
-  - useUIStore((state) => state.specificValue) pattern prevents unnecessary re-renders
+  - lib/hooks/use-ssh.ts - new hooks file
+- Learnings:
+  - Keeping refresh intervals consistent (5s) across ports and SSH for UX
+
 ---
 
-## Iteration 5 - US-005: Design and build main dashboard layout
+## US-007: SSH Category in Type System
 - What was implemented:
-  - Server Component page.tsx as the main dashboard
-  - Full-screen dark theme with gradient background overlay (primary/5 -> background -> secondary/5)
-  - Header with "Localhost" title in monospace font and subtitle
-  - CSS grid for service cards (responsive: 1 col -> 2 col sm -> 3 col lg -> 4 col xl)
-  - EmptyState component in components/empty-state.tsx
-  - All conditional classes using cn() utility
-  - Only semantic color tokens used (no hardcoded colors)
+  - Added 'ssh' to ServiceCategory type union
+  - Updated PortInfoSchema Zod enum to include 'ssh'
+  - Added SSH to CATEGORY_INFO with violet color (#8b5cf6) and terminal icon
+  - Updated CATEGORY_CONFIG in all files (page.tsx, service-card.tsx, service-group.tsx)
 - Files changed:
-  - app/page.tsx - complete rewrite with dashboard layout
-  - components/empty-state.tsx - new file for empty state display
-  - PRD.md - marked US-005 criteria as complete
-- Learnings for future iterations:
-  - Fixed gradient overlay with -z-10 works well for background effects
-  - Use max-w-7xl with auto margins for centered container layouts
-  - Services array as placeholder for US-007 data fetching
-  - Build command works well for verifying compilation when dev server is tricky to test
+  - lib/ports-client.ts - ServiceCategory type and CATEGORY_INFO
+  - app/page.tsx - CATEGORY_CONFIG and imports
+  - components/service-card.tsx - CATEGORY_CONFIG
+  - components/service-group.tsx - CATEGORY_ICONS and CATEGORY_COLORS
+- Learnings:
+  - Category config is duplicated in multiple files - could be consolidated
+
 ---
 
-## Iteration 6 - US-006: Build service card component
+## US-008-011: SSH Card Component
 - What was implemented:
-  - Client Component in components/service-card.tsx
-  - TypeScript interface for ServiceCardProps (port, process, pid, customName, customColor, className)
-  - getDefaultColor() helper function that generates colors based on port number (cycles through 8 colors)
-  - Semantic tokens used: bg-card, border-border, rounded-lg, bg-card-hover, text-foreground, text-muted-foreground
-  - Port number displayed large in monospace font (text-4xl font-mono)
-  - Colored left border accent bar (customizable via customColor prop or auto-generated)
-  - Subtle glow effect using inline style with boxShadow and color opacity (20% and 10%)
-  - Hover state with transition-all duration-200 and hover:scale-[1.02]
-  - Animated status indicator dot using bg-success with ping animation
-  - All styling uses cn() utility for conditional classes
+  - SSHCard component with violet/purple theme (#8b5cf6)
+  - user@host display with remote IP
+  - Live updating uptime counter using setInterval
+  - Tunnel count badge with Network icon
+  - Expandable details panel with:
+    - Port forwards section with direction indicators
+    - Full command display with copy button
+    - Connected since timestamp
+  - Disconnect button with ConfirmModal integration
+  - Warning about active tunnels in disconnect confirmation
+  - Toast notifications on disconnect success/failure
 - Files changed:
-  - components/service-card.tsx - new client component
-  - PRD.md - marked US-006 criteria as complete
-- Learnings for future iterations:
-  - Use inline style for boxShadow with dynamic colors since Tailwind can't handle template strings
-  - Animated ping effect works well with relative/absolute positioning and reduced opacity on ping layer
-  - Port modulo color array gives consistent colors per port number
-  - truncate class is useful for long process names to prevent overflow
+  - components/ssh-card.tsx - new comprehensive SSH card component
+- Learnings:
+  - Live uptime requires useEffect with setInterval for accurate display
+  - Reusing ConfirmModal pattern works well for disconnect confirmation
+
 ---
 
-## Iteration 7 - US-007: Fetch and display ports with TanStack Query
+## US-012: Gallery Integration
 - What was implemented:
-  - TanStack Query setup in lib/providers.tsx with QueryClientProvider
-  - Providers wrapping children in layout.tsx
-  - Custom hook usePortsQuery() in lib/hooks/use-ports.ts with 5s auto-refresh
-  - SkeletonCard component with shimmer animation in components/skeleton-card.tsx
-  - ErrorState component with retry button in components/error-state.tsx
-  - DashboardContent client component that uses the hook and renders service cards
-  - Added useAllProjectSettings selector to ui-store.ts for accessing all settings
-  - Added shimmer keyframe animation to globals.css
+  - GalleryItem union type for polymorphic rendering (port | ssh)
+  - Combined ports and SSH connections into allGalleryItems
+  - Updated filteredItems to handle SSH category filtering
+  - Updated categoryCounts to include SSH count
+  - Gallery renders appropriate card type based on item.type
+  - SSH filter chip in category filters
+  - Empty state considers both ports and SSH connections
 - Files changed:
-  - lib/providers.tsx - new file with QueryClientProvider
-  - lib/hooks/use-ports.ts - new file with usePortsQuery hook
-  - components/skeleton-card.tsx - new loading skeleton component
-  - components/error-state.tsx - new error state component
-  - components/dashboard-content.tsx - new client component for dashboard
-  - app/layout.tsx - added Providers wrapper
-  - app/page.tsx - simplified to use DashboardContent
-  - lib/stores/ui-store.ts - added useAllProjectSettings selector
-  - app/globals.css - added shimmer keyframe animation
-  - package.json - added @tanstack/react-query dependency
-  - PRD.md - marked US-007 criteria as complete
-- Learnings for future iterations:
-  - TanStack Query uses useState(() => new QueryClient(...)) pattern for client components
-  - Need to create a client component wrapper to use hooks that fetch data
-  - Server Components can't use hooks, so data fetching must be in client components
-  - Zustand selectors that take a parameter (useProjectSettings(port)) vs no parameter (useAllProjectSettings()) have different use cases
-  - Custom CSS keyframes can be used with Tailwind's animate-[] syntax
+  - app/page.tsx - integration of SSH into gallery view
+- Learnings:
+  - Union types with type discriminators work well for heterogeneous lists
+  - useMemo for combining data sources keeps rendering efficient
+
 ---
 
-## Iteration 8 - US-008: Add "Open in Browser" action to cards
-- What was implemented:
-  - "Open in Browser" button on ServiceCard component
-  - Button uses semantic tokens (bg-primary, hover:bg-primary/90)
-  - ExternalLink icon from lucide-react
-  - Opens http://localhost:{port} in new tab using window.open()
-  - Smooth transition with transition-colors class
-  - Accessible with proper aria-label
-  - Active state with active:scale-95 for button press feedback
-- Files changed:
-  - components/service-card.tsx - added button with ExternalLink icon and window.open handler
-  - package.json - added lucide-react dependency
-- Learnings for future iterations:
-  - lucide-react provides consistent, well-designed icons for React projects
-  - Button pattern: bg-primary px-3 py-1.5 rounded-md with hover:bg-primary/90 works well
-  - Use cn() for button classes to allow conditional styling
-  - window.open(url, "_blank") opens a new tab
----
+## Summary
 
-## Iteration 9 - US-009: Create kill process API endpoint
-- What was implemented:
-  - POST /api/ports/kill route handler in app/api/ports/kill/route.ts
-  - Zod validation for request body using KillRequestSchema (pid: number, int, positive)
-  - processExists() helper that uses process.kill(pid, 0) to check if process exists
-  - Kills process using process.kill(pid, 'SIGTERM') for graceful shutdown
-  - Proper error handling with status codes: 200 (success), 400 (invalid request), 404 (not found), 500 (kill failed)
-  - Response and error schemas with TypeScript types exported
-- Files changed:
-  - app/api/ports/kill/route.ts - new API route handler
-  - PRD.md - marked US-009 criteria as complete
-- Learnings for future iterations:
-  - Zod 4 uses validation.error.message instead of validation.error.errors.map()
-  - process.kill(pid, 0) is a trick to check if a process exists without killing it
-  - NodeJS.ErrnoException type for typed error handling (error.code === 'EPERM', 'ESRCH')
-  - SIGTERM is the graceful shutdown signal (could fallback to SIGKILL for force kill if needed)
----
+All 12 user stories implemented successfully:
+- Port scanning expanded from ~35 specific ports to full 3000-9000 range
+- SSH connection detection with tunnel parsing and metadata
+- Full API layer (GET /api/ssh, POST /api/ssh/disconnect)
+- React Query hooks for data fetching and mutations
+- SSH category integrated into type system across all components
+- Comprehensive SSHCard with live uptime, tunnel display, and disconnect
+- Full gallery integration with category filtering
 
-## Iteration 10 - US-010: Add "Kill" button with confirmation modal
-- What was implemented:
-  - ConfirmModal component in components/confirm-modal.tsx with keyboard support (Escape to close), focus management, loading state
-  - ToastProvider and useToast hook in components/toast.tsx for success/error notifications
-  - useKillProcess hook in lib/hooks/use-kill-process.ts with TanStack Query useMutation and cache invalidation
-  - Kill button on ServiceCard styled with bg-destructive (red)
-  - Modal shows "Kill process on port {X}?" message
-  - Toast slides in from bottom-right with auto-dismiss after 4 seconds
-  - All components use cn() for conditional classes and semantic tokens
-- Files changed:
-  - components/confirm-modal.tsx - new modal component
-  - components/toast.tsx - new toast notification system
-  - lib/hooks/use-kill-process.ts - new mutation hook
-  - components/service-card.tsx - added kill button and modal integration
-  - lib/providers.tsx - added ToastProvider wrapper
-  - PRD.md - marked US-010 criteria as complete
-- Learnings for future iterations:
-  - TanStack Query useMutation with onSuccess callback for cache invalidation works well
-  - React Context is appropriate for simple toast state that needs to be accessible throughout the app
-  - useCallback for stable function references in context providers
-  - animate-in fade-in zoom-in-95 are Tailwind CSS animation utilities for modal entry
-  - Skull icon from lucide-react for kill button matches the destructive action theme
----
-
-## Iteration 11 - US-011: Add project customization popover
-- What was implemented:
-  - CustomizePopover component in components/customize-popover.tsx
-  - Settings icon button on each ServiceCard (gear icon from lucide-react)
-  - Text input for custom project name with placeholder
-  - Color picker with 8 preset colors matching the design system
-  - Save updates Zustand store via useSetProjectSetting selector
-  - Click outside and Escape key close the popover
-  - Popover uses animate-in fade-in slide-in-from-top-2 for smooth entry
-- Files changed:
-  - components/customize-popover.tsx - new popover component
-  - components/service-card.tsx - added Settings icon button and popover integration
-- Learnings for future iterations:
-  - Use relative positioning on the parent of the popover for proper positioning
-  - Settings icon is more intuitive than Edit icon for customization
-  - ring-offset-card ensures the color picker selection ring has proper spacing on dark backgrounds
-  - slide-in-from-top-2 animation works well for dropdown-style popovers
-  - Click outside detection uses mousedown event for better UX
----
-
-## Iteration 12 - US-012: Add search/filter functionality
-- What was implemented:
-  - SearchInput component in components/search-input.tsx with search icon, clear button
-  - Filter state using useState (local, not global) in DashboardContent
-  - useMemo for efficient filtering by port number OR custom project name
-  - "Showing X of Y services" count display
-  - Empty filter state message when no services match
-- Files changed:
-  - components/search-input.tsx - new component
-  - components/dashboard-content.tsx - added search input, filtering logic, count display
-  - PRD.md - marked US-012 as complete
-- Learnings for future iterations:
-  - useMemo is appropriate for derived state like filtered lists to prevent recalculation on every render
-  - Filter state should be local (useState) when only used by one component tree
-  - Semantic tokens for inputs: bg-card border-border focus:ring-primary focus:ring-2
-  - space-y-4 class is clean way to add vertical spacing between search and grid
-  - Conditional count pluralization: service${count !== 1 ? "s" : ""}
----
-
-## Iteration 13 - US-013: Add favorites quick-access bar
-- What was implemented:
-  - FavoritesBar component in components/favorites-bar.tsx with compact chips/badges
-  - Star icon button on ServiceCard for toggling favorites (amber color when active)
-  - Favorites bar shows above main grid with "Favorites" label
-  - Chips show status dot (green if running, gray if not)
-  - Clicking chip opens in browser if running, disabled if not (with title tooltip)
-  - Uses existing Zustand store favorites array (already persisted to localStorage)
-- Files changed:
-  - components/favorites-bar.tsx - new component for favorites quick-access bar
-  - components/service-card.tsx - added Star icon button for toggling favorites
-  - components/dashboard-content.tsx - integrated FavoritesBar above search
-  - PRD.md - marked US-013 as complete
-- Learnings for future iterations:
-  - Reuse getDefaultColor() helper (duplicated in favorites-bar.tsx and service-card.tsx) - could be refactored to shared utility
-  - useFavorites and useToggleFavorite selectors from Zustand work well for individual subscription
-  - Set() lookup is efficient for checking if a port is active (activePortSet.has(port))
-  - fill-current class fills SVG icons with current text color (useful for Star icon active state)
-  - rounded-full with px-3 py-1.5 creates nice pill/chip appearance
----
+Build passes with no TypeScript errors.

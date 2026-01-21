@@ -1,429 +1,216 @@
-# PRD: Localhost Manager for Creatives
+# PRD: SSH Connections & Expanded Port Range
 
 ## Introduction
 
-A visually stunning web-based dashboard for managing local development servers. Designed for creatives who want to see what's running on their localhost without touching the terminal. Users can view active ports, customize project appearances with names and colors, launch apps in browser, and start/stop/kill processes—all from an elegant visual interface.
-
-This PRD follows established patterns from Frontend, Styling, State, API, and Visual skills to ensure consistency and best practices.
-
----
+Extend Localhost Gallery to surface active outbound SSH connections alongside local services, and expand port detection from the current limited ranges to the full 3000-9000 range. SSH connections will appear in the same gallery view with a distinct visual style, showing rich metadata including connection duration, tunnel mappings, and remote host information. Users can view and disconnect SSH sessions.
 
 ## Goals
 
-- Provide a visual overview of all services running on localhost ports
-- Allow users to customize how each project appears (name, color)
-- Enable quick actions: launch in browser, stop, kill processes
-- Create a beautiful, creative-friendly interface with dark theme
-- Eliminate the need to remember port numbers or use terminal commands
-
----
-
-## Tech Stack & Architecture
-
-### Stack (per Skills)
-| Layer | Technology | Skill Reference |
-|-------|-----------|-----------------|
-| Framework | Next.js 14+ App Router | Frontend |
-| Styling | Tailwind CSS 4 + CSS Variables | Styling |
-| State | Zustand (persist middleware) | State |
-| Server Data | TanStack Query | State |
-| Validation | Zod | API |
-| Components | Server Components default, Client when needed | Frontend |
-
-### Design System (per Visual/Styling Skills)
-```typescript
-// Color palette - semantic tokens
-colors: {
-  background: "#0a0a0f",      // Deep dark
-  foreground: "#fafafa",      // Light text
-  card: "#12121a",            // Card surfaces
-  "card-hover": "#1a1a24",    // Card hover
-  primary: "#8b5cf6",         // Purple accent
-  secondary: "#06b6d4",       // Cyan accent
-  accent: "#f59e0b",          // Amber for warnings
-  muted: "#71717a",           // Muted text
-  border: "#27272a",          // Borders
-  destructive: "#ef4444",     // Kill/danger actions
-  success: "#22c55e",         // Running status
-}
-
-// Typography
-fonts: {
-  heading: "Inter, system-ui, sans-serif",
-  mono: "JetBrains Mono, monospace"  // Port numbers
-}
-```
-
----
+- Detect and display all active outbound SSH connections with full metadata
+- Expand port scanning to cover the entire 3000-9000 range
+- Maintain gallery performance despite larger scan range
+- Provide distinct visual treatment for SSH connections while preserving gallery cohesion
+- Enable users to disconnect SSH sessions safely
 
 ## User Stories
 
-### US-001: Initialize Next.js project with Tailwind CSS
-**Description:** As a developer, I need the project scaffolded with proper configuration so I can build the application following skill patterns.
+### US-001: Expand port scanning range to 3000-9000
+**Description:** As a developer, I want to see all services running on ports 3000-9000 so I don't miss any running processes.
 
 **Acceptance Criteria:**
-- [x] Next.js 14+ project created with App Router (`app/` directory)
-- [x] Tailwind CSS 4 configured with CSS variables for theming
-- [x] Dark theme as default with semantic color tokens (per Styling skill)
-- [x] `cn()` utility created in `lib/utils.ts` for conditional classes
-- [x] Base layout component with dark background (`bg-background text-foreground`)
-- [x] Project runs on port 4000 (to avoid conflicts with monitored ports)
-- [x] Typecheck passes
+- [ ] Update port scanning in `/lib/ports.ts` to cover range 3000-9000
+- [ ] Maintain existing framework detection logic and blocklist filtering
+- [ ] API response includes all detected ports in expanded range
+- [ ] Typecheck passes
 
 ---
 
-### US-002: Create port scanning utility
-**Description:** As a user, I want the app to detect what ports are in use so I can see my running services.
+### US-002: Define SSH connection types and schemas
+**Description:** As a developer, I need TypeScript types for SSH connections to ensure type safety across the app.
 
 **Acceptance Criteria:**
-- [x] Utility function in `lib/ports.ts` scans common dev ports
-- [x] Scans ports: 3000-3010, 4000-4010, 5000-5010, 5173, 5174, 8000, 8080, 8888
-- [x] Returns typed array with Zod schema validation (per API skill):
-  ```typescript
-  const PortInfoSchema = z.object({
-    port: z.number(),
-    pid: z.number(),
-    process: z.string(),
-    command: z.string().optional(),
-  })
-  ```
-- [x] Works on macOS using `lsof -i -P -n | grep LISTEN`
-- [x] Handles errors gracefully (permission issues, etc.)
-- [x] Typecheck passes
+- [ ] Create `/lib/ssh.ts` with `SSHConnection` interface containing: pid, remoteHost, remoteUser, localPort, remotePort, tunnels, startTime, uptime, command
+- [ ] Create `SSHTunnel` interface for port forward mappings (localPort, remoteHost, remotePort, direction: 'local' | 'remote')
+- [ ] Add Zod schema for API response validation
+- [ ] Export types for use in components and hooks
+- [ ] Typecheck passes
 
 ---
 
-### US-003: Create API endpoint for port data
-**Description:** As a frontend, I need an API to fetch current port/process data following API skill patterns.
+### US-003: Add SSH connection detection function
+**Description:** As a developer, I need backend logic to detect active outbound SSH connections so they can be surfaced in the UI.
 
 **Acceptance Criteria:**
-- [x] GET `/api/ports` route handler in `app/api/ports/route.ts`
-- [x] Returns JSON array of active ports with proper types
-- [x] Uses Zod for response validation (per API skill)
-- [x] Proper error handling with correct status codes:
-  - 200: Success with port data
-  - 500: Server error with message
-- [x] Response time under 2 seconds
-- [x] Typecheck passes
+- [ ] Create `scanSSHConnections()` function in `/lib/ssh.ts`
+- [ ] Detect outbound SSH using `ps aux | grep ssh` combined with `lsof` for connection details
+- [ ] Extract: PID, remote host, remote user, local/remote port mappings
+- [ ] Parse `-L` and `-R` flags from command for tunnel detection
+- [ ] Calculate connection start time and uptime
+- [ ] Filter out SSH agent, sshd, and other non-connection SSH processes
+- [ ] Return array of `SSHConnection` typed objects
+- [ ] Typecheck passes
 
 ---
 
-### US-004: Create Zustand store for UI state
-**Description:** As a developer, I need global state management for UI preferences following State skill patterns.
+### US-004: Create SSH connections API endpoint
+**Description:** As a developer, I need an API endpoint to fetch SSH connections so the frontend can display them.
 
 **Acceptance Criteria:**
-- [x] Store in `lib/stores/ui-store.ts` using Zustand
-- [x] Persisted to localStorage using `persist` middleware (per State skill)
-- [x] State shape:
-  ```typescript
-  interface UIState {
-    favorites: number[]  // favorited port numbers
-    projectSettings: Record<number, { name?: string; color?: string }>
-    toggleFavorite: (port: number) => void
-    setProjectSetting: (port: number, settings: { name?: string; color?: string }) => void
-  }
-  ```
-- [x] Selectors for specific values to prevent unnecessary re-renders
-- [x] Typecheck passes
+- [ ] Create `GET /api/ssh` route in `/app/api/ssh/route.ts`
+- [ ] Returns JSON array of SSH connections using `scanSSHConnections()`
+- [ ] Handles errors gracefully with appropriate status codes
+- [ ] Response matches Zod schema
+- [ ] Typecheck passes
 
 ---
 
-### US-005: Design and build main dashboard layout
-**Description:** As a user, I want a beautiful dashboard that feels premium and creative.
+### US-005: Add SSH disconnect API endpoint
+**Description:** As a user, I want to disconnect SSH sessions from the dashboard so I can manage my connections.
 
 **Acceptance Criteria:**
-- [x] Server Component for layout (`app/page.tsx`) - per Frontend skill
-- [x] Full-screen dark theme with gradient background using semantic tokens
-- [x] Header with app title "Localhost" in monospace font
-- [x] Main content area with CSS grid for service cards
-- [x] Uses `cn()` for all conditional classes (per Styling skill)
-- [x] No hardcoded colors - only semantic tokens (`bg-background`, `text-foreground`)
-- [x] Empty state component when no services running
-- [x] Responsive layout using Tailwind breakpoints (`md:`, `lg:`)
-- [x] Typecheck passes
-- [x] Verify changes work in browser
+- [ ] Create `POST /api/ssh/disconnect` route in `/app/api/ssh/disconnect/route.ts`
+- [ ] Accepts `{ pid: number }` in request body
+- [ ] Validates PID belongs to an SSH process before killing
+- [ ] Uses SIGTERM for graceful disconnect
+- [ ] Returns success/failure status with appropriate status codes
+- [ ] Typecheck passes
 
 ---
 
-### US-006: Build service card component
-**Description:** As a user, I want each running service displayed as a visual card so I can see status at a glance.
+### US-006: Create useSSH React Query hook
+**Description:** As a developer, I need a React hook to fetch and cache SSH connection data with auto-refresh.
 
 **Acceptance Criteria:**
-- [x] Client Component `components/service-card.tsx` (needs hover state)
-- [x] Props typed and validated:
-  ```typescript
-  interface ServiceCardProps {
-    port: number
-    process: string
-    pid: number
-    customName?: string
-    customColor?: string
-    className?: string
-  }
-  ```
-- [x] Card uses semantic tokens: `bg-card`, `border-border`, `rounded-lg`
-- [x] Port number displayed large in monospace font
-- [x] Colored left border/accent (customizable, default based on port)
-- [x] Subtle glow effect using `shadow-lg` and color opacity
-- [x] Hover state with `transition-all` and slight scale: `hover:scale-[1.02]`
-- [x] Status indicator dot using `bg-success` (green)
-- [x] Uses `cn()` for all conditional styling
-- [x] Typecheck passes
-- [x] Verify changes work in browser
+- [ ] Create `useSSHQuery` hook in `/lib/hooks/use-ssh.ts`
+- [ ] Fetches from `/api/ssh` endpoint
+- [ ] Auto-refreshes every 5 seconds (matching ports refresh interval)
+- [ ] Exports loading, error, and data states
+- [ ] Create `useDisconnectSSH` mutation hook for disconnect action
+- [ ] Typecheck passes
 
 ---
 
-### US-007: Fetch and display ports with TanStack Query
-**Description:** As a user, I want to see all my running services with automatic refresh.
+### US-007: Add SSH category to type system
+**Description:** As a developer, I need SSH to be a recognized category so it integrates with existing filtering.
 
 **Acceptance Criteria:**
-- [x] TanStack Query setup in `lib/providers.tsx` (per State skill)
-- [x] Client Component wrapper for query provider
-- [x] Custom hook `usePortsQuery()` in `lib/hooks/use-ports.ts`:
-  ```typescript
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['ports'],
-    queryFn: fetchPorts,
-    refetchInterval: 5000,  // Auto-refresh every 5s
-  })
-  ```
-- [x] Loading state with skeleton cards
-- [x] Error state with retry button
-- [x] Service cards rendered in grid layout
-- [x] Typecheck passes
-- [x] Verify changes work in browser
+- [ ] Add "ssh" to `ServiceCategory` type in `/lib/ports-client.ts`
+- [ ] Add SSH category config to `CATEGORY_CONFIG` in `/app/page.tsx` with violet/purple color
+- [ ] Typecheck passes
 
 ---
 
-### US-008: Add "Open in Browser" action to cards
-**Description:** As a user, I want to quickly open a running service in my browser.
+### US-008: Create SSH connection card component
+**Description:** As a user, I want SSH connections displayed as gallery cards with distinct styling.
 
 **Acceptance Criteria:**
-- [x] Button component using semantic tokens (`bg-primary`, `hover:bg-primary/90`)
-- [x] External link icon from Lucide React
-- [x] Opens `http://localhost:{port}` in new tab via `window.open()`
-- [x] Button has `transition-colors` for smooth hover (per Styling skill)
-- [x] Accessible: proper `aria-label`
-- [x] Typecheck passes
-- [x] Verify changes work in browser
+- [ ] Create `/components/ssh-card.tsx` component
+- [ ] Display remote host and user prominently (user@host format)
+- [ ] Show connection uptime with live updating display
+- [ ] Use distinct visual style: violet/purple color theme, terminal/SSH icon
+- [ ] Maintain gallery card aspect ratio and layout patterns from ServiceCard
+- [ ] Include "Disconnect" action button styled with `bg-destructive`
+- [ ] Typecheck passes
+- [ ] Verify changes work in browser
 
 ---
 
-### US-009: Create kill process API endpoint
-**Description:** As a user, I want to stop a process to free up a port.
+### US-009: Display tunnel information on SSH cards
+**Description:** As a user, I want to see port forward/tunnel details on SSH cards.
 
 **Acceptance Criteria:**
-- [x] POST `/api/ports/kill/route.ts` route handler
-- [x] Zod validation for request body (per API skill):
-  ```typescript
-  const KillRequestSchema = z.object({ pid: z.number() })
-  ```
-- [x] Kills process using Node.js `process.kill(pid, 'SIGTERM')`
-- [x] Returns proper status codes:
-  - 200: Process killed successfully
-  - 400: Invalid request (Zod validation failed)
-  - 404: Process not found
-  - 500: Kill failed
-- [x] Typecheck passes
+- [ ] Show tunnel count badge on card if tunnels exist
+- [ ] Expandable details panel lists all tunnels with local:remote mappings
+- [ ] Indicate tunnel direction with arrow icon (→ for local forward, ← for remote forward)
+- [ ] Styled consistently with ServiceCard details panel
+- [ ] Typecheck passes
+- [ ] Verify changes work in browser
 
 ---
 
-### US-010: Add "Kill" button with confirmation modal
-**Description:** As a user, I want to kill a process with a safety confirmation.
+### US-010: Add SSH metadata display
+**Description:** As a user, I want to see detailed SSH metadata in the expandable panel.
 
 **Acceptance Criteria:**
-- [x] Kill button styled with `bg-destructive` token (red)
-- [x] Confirmation modal component (`components/confirm-modal.tsx`)
-- [x] Modal uses `bg-card`, `border-border`, proper spacing
-- [x] Modal shows: "Kill process on port {X}?"
-- [x] Confirm button triggers API call, invalidates TanStack Query cache
-- [x] Cancel button closes modal
-- [x] Toast notification for success/error (simple div, not a library)
-- [x] Uses `cn()` for all conditional classes
-- [x] Typecheck passes
-- [x] Verify changes work in browser
+- [ ] Show remote IP address in details panel
+- [ ] Display connection duration in human-readable format (e.g., "2h 15m")
+- [ ] Show full SSH command in expandable details
+- [ ] Include PID for reference
+- [ ] Metadata styling matches ServiceCard details panel
+- [ ] Typecheck passes
+- [ ] Verify changes work in browser
 
 ---
 
-### US-011: Add project customization popover
-**Description:** As a user, I want to give my projects custom names and colors so I can identify them easily.
+### US-011: Handle SSH disconnect with confirmation
+**Description:** As a user, I want a confirmation before disconnecting SSH so I don't accidentally drop connections.
 
 **Acceptance Criteria:**
-- [x] Edit icon button on each card
-- [x] Popover/dropdown component for editing (`components/customize-popover.tsx`)
-- [x] Text input for custom project name
-- [x] Color picker with 8 preset colors (matching design system)
-- [x] Save updates Zustand store (persisted to localStorage)
-- [x] Card immediately reflects custom name and border color
-- [x] Uses selectors to prevent unnecessary re-renders (per State skill)
-- [x] Typecheck passes
-- [x] Verify changes work in browser
+- [ ] Disconnect button triggers existing `ConfirmModal` component
+- [ ] Modal shows "Disconnect from {user}@{host}?" message
+- [ ] Warns about active tunnels count if tunnels are present
+- [ ] Success triggers refetch of SSH connections
+- [ ] Shows toast notification on disconnect success/failure
+- [ ] Typecheck passes
+- [ ] Verify changes work in browser
 
 ---
 
-### US-012: Add search/filter functionality
-**Description:** As a user, I want to quickly filter to specific ports.
+### US-012: Integrate SSH cards into gallery view
+**Description:** As a user, I want SSH connections mixed into the main gallery alongside services.
 
 **Acceptance Criteria:**
-- [x] Search input at top of dashboard
-- [x] Filters cards by port number OR custom name
-- [x] Clear button (X icon) resets filter
-- [x] Shows count: "Showing X of Y services"
-- [x] Filter state in component (useState) - not global (per State skill)
-- [x] Input uses semantic tokens (`bg-card`, `border-border`, `focus:ring-primary`)
-- [x] Typecheck passes
-- [x] Verify changes work in browser
-
----
-
-### US-013: Add favorites quick-access bar
-**Description:** As a user, I want quick access to frequently used ports.
-
-**Acceptance Criteria:**
-- [x] "Favorites" section above main grid
-- [x] Star icon button on each card to toggle favorite
-- [x] Favorites stored in Zustand store (persisted)
-- [x] Favorited ports show as compact chips/badges
-- [x] Chip shows status dot (green if running, gray if not)
-- [x] Clicking chip: opens in browser if running, shows tooltip if not
-- [x] Uses `cn()` for conditional active/inactive states
-- [x] Typecheck passes
-- [x] Verify changes work in browser
-
----
-
-### US-014: Add process details expandable panel
-**Description:** As a user, I want to see more details about a process when needed.
-
-**Acceptance Criteria:**
-- [x] "Details" chevron button on card
-- [x] Expands inline panel below card content
-- [x] Shows: full command, PID, process name
-- [x] Collapse button to hide
-- [x] Smooth animation using `transition-all` and `max-height`
-- [x] Details text in `text-muted-foreground`
-- [x] Typecheck passes
-- [x] Verify changes work in browser
-
----
-
-### US-015: Add visual polish and micro-interactions
-**Description:** As a creative user, I want the interface to feel delightful with subtle animations.
-
-**Acceptance Criteria:**
-- [x] Cards animate in on load (staggered fade-up using CSS)
-- [x] All interactive elements have `transition-colors` or `transition-all`
-- [x] Subtle gradient background animation (CSS only, performant)
-- [x] All buttons have `:active` scale effect (`active:scale-95`)
-- [x] Toast notifications slide in from bottom-right
-- [x] No janky animations - all use `will-change` hints where needed
-- [x] Typecheck passes
-- [x] Verify changes work in browser
+- [ ] Modify `DashboardContent` to fetch both ports and SSH connections
+- [ ] Combine items into unified gallery (SSH cards interspersed with service cards)
+- [ ] Add "SSH" option to category filter chips
+- [ ] Category filter chip shows SSH connection count
+- [ ] Filtering by SSH shows only SSH cards
+- [ ] "All" filter includes SSH connections
+- [ ] Empty state handles case of no SSH connections gracefully
+- [ ] Typecheck passes
+- [ ] Verify changes work in browser
 
 ---
 
 ## Non-Goals
 
-- No remote server management (localhost only for v1)
-- No built-in terminal or log viewing
-- No automatic service startup on app launch
-- No Docker container management (separate from regular processes)
-- No Windows/Linux support in v1 (macOS focus with `lsof`)
-- No authentication or multi-user support
-- No database - all persistence via localStorage
-
----
+- **Inbound SSH connections** — Not detecting who's connected to this machine
+- **SSH key management** — No adding/removing/managing SSH keys
+- **Quick-connect or saved hosts** — No storing connection presets for reconnection
+- **SSH config parsing** — Not reading ~/.ssh/config for host aliases
+- **Connection health monitoring** — No ping/latency metrics or reconnect detection
+- **Remote command execution** — No running commands over existing connections
+- **SFTP/SCP transfers** — Not monitoring file transfers
 
 ## Technical Considerations
 
-### Port Scanning (macOS)
+### Port Scanning Performance
+- Scanning 6000 ports could be slow with individual checks
+- Use `lsof -i :3000-9000 | grep LISTEN` for efficient range scanning
+- Maintain blocklist filtering for system processes
+
+### SSH Detection Strategy
 ```bash
-lsof -i -P -n | grep LISTEN
+# Find SSH client processes (not sshd, ssh-agent, etc.)
+ps aux | grep -E 'ssh\s+-' | grep -v grep
+
+# Get connection details for a PID
+lsof -p <PID> | grep -E 'IPv[46]'
 ```
 
-### Process Killing
-```typescript
-process.kill(pid, 'SIGTERM')  // Graceful
-process.kill(pid, 'SIGKILL')  // Force (fallback)
-```
+### Tunnel Parsing
+- Parse `-L localport:remotehost:remoteport` for local forwards
+- Parse `-R remoteport:localhost:localport` for remote forwards
+- Multiple tunnels may exist per connection
 
-### File Structure (per Frontend skill)
-```
-app/
-  layout.tsx          # Root layout (Server Component)
-  page.tsx            # Dashboard (Server Component)
-  api/
-    ports/
-      route.ts        # GET ports
-      kill/
-        route.ts      # POST kill process
-components/
-  service-card.tsx    # Client Component
-  confirm-modal.tsx   # Client Component
-  customize-popover.tsx
-  search-input.tsx
-  favorites-bar.tsx
-lib/
-  utils.ts            # cn() utility
-  ports.ts            # Port scanning logic
-  stores/
-    ui-store.ts       # Zustand store
-  hooks/
-    use-ports.ts      # TanStack Query hook
-  providers.tsx       # Query provider wrapper
-```
+### Visual Distinction for SSH Cards
+- Use violet/purple color scheme (`#8b5cf6`) to differentiate from services
+- Terminal icon (from lucide-react) instead of framework logos
+- Connection line or network visualization element
+- "SSH" category badge with distinct styling
 
-### Key Patterns to Follow
-
-**Always use `cn()` for classes:**
-```tsx
-<div className={cn(
-  "rounded-lg border bg-card p-4",
-  isActive && "ring-2 ring-primary",
-  className
-)} />
-```
-
-**Use semantic tokens, not raw colors:**
-```tsx
-// ✅ Correct
-<div className="bg-background text-foreground border-border" />
-
-// ❌ Wrong
-<div className="bg-[#0a0a0f] text-white border-gray-800" />
-```
-
-**Zustand selectors for performance:**
-```tsx
-// ✅ Only re-renders when favorites change
-const favorites = useUIStore((s) => s.favorites)
-
-// ❌ Re-renders on any state change
-const store = useUIStore()
-```
-
----
-
-## UI Design Direction
-
-### Visual Language
-- **Theme:** Dark mode only (creative/developer aesthetic)
-- **Feel:** Premium, minimal, sophisticated
-- **Inspiration:** Linear, Raycast, Vercel dashboard
-
-### Typography
-- Headings: Inter/System, semi-bold
-- Port numbers: Monospace, large (text-4xl)
-- Body: Inter/System, regular
-
-### Cards
-- Glassmorphism effect with subtle blur
-- Generous padding (p-6)
-- Rounded corners (rounded-xl)
-- Subtle border (border-border)
-- Glow on hover using box-shadow
-
-### Animation Principles
-- Duration: 150-200ms for micro-interactions
-- Easing: ease-out for entrances, ease-in for exits
-- Stagger: 50ms delay between card animations
+### Reusable Patterns
+- Leverage existing `ServiceCard` layout and animation patterns
+- Reuse `ConfirmModal` and toast notification system
+- Follow existing category filtering infrastructure
+- Use same React Query patterns as `usePortsQuery`
