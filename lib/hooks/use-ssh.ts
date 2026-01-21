@@ -1,6 +1,7 @@
 'use client'
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useAgentSSH, useIsAgentMode, useAgentConnection } from "@/lib/agent/hooks"
 import type { SSHConnection } from "@/lib/ssh"
 
 interface SSHSuccessResponse {
@@ -56,26 +57,66 @@ async function disconnectSSH(pid: number): Promise<DisconnectResponse> {
 
 /**
  * Hook to fetch SSH connections with auto-refresh
+ * Uses WebSocket agent data when in agent mode, otherwise falls back to API
  */
 export function useSSHQuery() {
-  return useQuery({
+  const isAgentMode = useIsAgentMode()
+  const agent = useAgentSSH()
+
+  // API-based query (disabled when in agent mode)
+  const apiQuery = useQuery({
     queryKey: ["ssh"],
     queryFn: fetchSSHConnections,
-    refetchInterval: 5000, // Auto-refresh every 5s (matching ports)
+    refetchInterval: 5000,
+    enabled: !isAgentMode, // Disable API polling when using agent
   })
+
+  // In agent mode, return agent data in the same shape as react-query
+  if (isAgentMode) {
+    return {
+      data: agent.sshConnections,
+      isLoading: agent.status === 'connecting',
+      isError: false,
+      error: null,
+      refetch: () => Promise.resolve({ data: agent.sshConnections, isLoading: false, isError: false, error: null }),
+      dataUpdatedAt: agent.lastUpdate ?? undefined,
+    }
+  }
+
+  return apiQuery
 }
 
 /**
  * Hook to disconnect an SSH session
+ * Uses agent's killProcess when in agent mode, otherwise uses API
  */
 export function useDisconnectSSH() {
   const queryClient = useQueryClient()
+  const isAgentMode = useIsAgentMode()
+  const { killProcess } = useAgentConnection()
 
-  return useMutation({
+  // API-based mutation
+  const apiMutation = useMutation({
     mutationFn: disconnectSSH,
     onSuccess: () => {
-      // Invalidate and refetch SSH connections
       queryClient.invalidateQueries({ queryKey: ["ssh"] })
     },
   })
+
+  // In agent mode, use WebSocket kill
+  if (isAgentMode) {
+    return {
+      mutate: (pid: number) => {
+        killProcess(pid)
+      },
+      mutateAsync: async (pid: number) => {
+        return killProcess(pid)
+      },
+      isPending: false,
+      isError: false,
+      error: null,
+    }
+  }
+
+  return apiMutation
 }

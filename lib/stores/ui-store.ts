@@ -9,15 +9,23 @@ interface ProjectSettings {
 interface UIState {
   favorites: number[]
   projectSettings: Record<number, ProjectSettings>
+  soundEnabled: boolean
+  // Track when ports were first seen (for uptime calculation)
+  portStartTimes: Record<number, number>
   toggleFavorite: (port: number) => void
   setProjectSetting: (port: number, settings: ProjectSettings) => void
+  toggleSound: () => void
+  recordPortSeen: (port: number) => void
+  clearPortStartTime: (port: number) => void
 }
 
 export const useUIStore = create<UIState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       favorites: [],
       projectSettings: {},
+      soundEnabled: false,
+      portStartTimes: {},
 
       toggleFavorite: (port: number) =>
         set((state) => ({
@@ -36,6 +44,30 @@ export const useUIStore = create<UIState>()(
             },
           },
         })),
+
+      toggleSound: () =>
+        set((state) => ({
+          soundEnabled: !state.soundEnabled,
+        })),
+
+      recordPortSeen: (port: number) => {
+        const current = get().portStartTimes[port]
+        // Only set if not already tracked
+        if (!current) {
+          set((state) => ({
+            portStartTimes: {
+              ...state.portStartTimes,
+              [port]: Date.now(),
+            },
+          }))
+        }
+      },
+
+      clearPortStartTime: (port: number) =>
+        set((state) => {
+          const { [port]: _, ...rest } = state.portStartTimes
+          return { portStartTimes: rest }
+        }),
     }),
     {
       name: 'localhost-manager-ui',
@@ -51,3 +83,8 @@ export const useProjectSettings = (port: number) =>
   useUIStore((state) => state.projectSettings[port])
 export const useToggleFavorite = () => useUIStore((state) => state.toggleFavorite)
 export const useSetProjectSetting = () => useUIStore((state) => state.setProjectSetting)
+export const useSoundEnabled = () => useUIStore((state) => state.soundEnabled)
+export const useToggleSound = () => useUIStore((state) => state.toggleSound)
+export const usePortStartTimes = () => useUIStore((state) => state.portStartTimes)
+export const useRecordPortSeen = () => useUIStore((state) => state.recordPortSeen)
+export const useClearPortStartTime = () => useUIStore((state) => state.clearPortStartTime)

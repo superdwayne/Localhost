@@ -1,216 +1,130 @@
-# PRD: SSH Connections & Expanded Port Range
+# PRD: Fix SSH Connections on Live Deployment
 
 ## Introduction
 
-Extend Localhost Gallery to surface active outbound SSH connections alongside local services, and expand port detection from the current limited ranges to the full 3000-9000 range. SSH connections will appear in the same gallery view with a distinct visual style, showing rich metadata including connection duration, tunnel mappings, and remote host information. Users can view and disconnect SSH sessions.
+SSH connections are visible when running locally at `localhost:4000` but do not appear on the live deployed version at `https://localhost-ten-tau.vercel.app/`. This is because the local dev server uses direct API calls that run system commands (`ps aux`, `lsof`) which cannot work on Vercel's serverless environment.
+
+The existing architecture includes a WebSocket-based agent (`localhost-gallery-agent`) that users can run locally, which then streams port and SSH data to the deployed dashboard. However, the connection between the deployed app and the local agent needs verification and potentially fixes.
 
 ## Goals
 
-- Detect and display all active outbound SSH connections with full metadata
-- Expand port scanning to cover the entire 3000-9000 range
-- Maintain gallery performance despite larger scan range
-- Provide distinct visual treatment for SSH connections while preserving gallery cohesion
-- Enable users to disconnect SSH sessions safely
+- Ensure SSH connections appear on the live deployment when the local agent is running
+- Verify the agent properly scans and broadcasts SSH connection data
+- Ensure the deployed dashboard correctly connects to the local agent via WebSocket
+- Provide clear feedback when the agent is connected vs disconnected
 
 ## User Stories
 
-### US-001: Expand port scanning range to 3000-9000
-**Description:** As a developer, I want to see all services running on ports 3000-9000 so I don't miss any running processes.
+### US-001: Verify agent SSH scanning functionality
+**Description:** As a developer, I need to confirm the localhost-gallery-agent properly scans and broadcasts SSH connections so the deployed dashboard can receive them.
 
 **Acceptance Criteria:**
-- [ ] Update port scanning in `/lib/ports.ts` to cover range 3000-9000
-- [ ] Maintain existing framework detection logic and blocklist filtering
-- [ ] API response includes all detected ports in expanded range
+- [ ] Run `npm run dev` in the `/agent` directory locally
+- [ ] Verify agent outputs "Localhost agent running on ws://127.0.0.1:9876"
+- [ ] Establish an SSH connection (e.g., `ssh user@host`)
+- [ ] Check agent console shows SSH scan results with the connection
+- [ ] Verify `ssh` message type is broadcast with connection data
 - [ ] Typecheck passes
 
----
-
-### US-002: Define SSH connection types and schemas
-**Description:** As a developer, I need TypeScript types for SSH connections to ensure type safety across the app.
+### US-002: Debug WebSocket connection from deployed app to local agent
+**Description:** As a developer, I need to verify the deployed dashboard can connect to `ws://localhost:9876` when accessed from a browser.
 
 **Acceptance Criteria:**
-- [ ] Create `/lib/ssh.ts` with `SSHConnection` interface containing: pid, remoteHost, remoteUser, localPort, remotePort, tunnels, startTime, uptime, command
-- [ ] Create `SSHTunnel` interface for port forward mappings (localPort, remoteHost, remotePort, direction: 'local' | 'remote')
-- [ ] Add Zod schema for API response validation
-- [ ] Export types for use in components and hooks
+- [ ] Start local agent with `npm run dev` in `/agent` directory
+- [ ] Visit `https://localhost-ten-tau.vercel.app/` in browser
+- [ ] Open browser DevTools → Network tab → filter WS (WebSocket)
+- [ ] Check for connection attempt to `ws://localhost:9876`
+- [ ] Document if connection succeeds or fails with specific error
+- [ ] If blocked by mixed content, document the error message
 - [ ] Typecheck passes
 
----
-
-### US-003: Add SSH connection detection function
-**Description:** As a developer, I need backend logic to detect active outbound SSH connections so they can be surfaced in the UI.
+### US-003: Fix mixed content / WebSocket connection issue
+**Description:** As a user, I want the deployed HTTPS site to connect to my local WebSocket agent so I can see my dev servers remotely.
 
 **Acceptance Criteria:**
-- [ ] Create `scanSSHConnections()` function in `/lib/ssh.ts`
-- [ ] Detect outbound SSH using `ps aux | grep ssh` combined with `lsof` for connection details
-- [ ] Extract: PID, remote host, remote user, local/remote port mappings
-- [ ] Parse `-L` and `-R` flags from command for tunnel detection
-- [ ] Calculate connection start time and uptime
-- [ ] Filter out SSH agent, sshd, and other non-connection SSH processes
-- [ ] Return array of `SSHConnection` typed objects
-- [ ] Typecheck passes
-
----
-
-### US-004: Create SSH connections API endpoint
-**Description:** As a developer, I need an API endpoint to fetch SSH connections so the frontend can display them.
-
-**Acceptance Criteria:**
-- [ ] Create `GET /api/ssh` route in `/app/api/ssh/route.ts`
-- [ ] Returns JSON array of SSH connections using `scanSSHConnections()`
-- [ ] Handles errors gracefully with appropriate status codes
-- [ ] Response matches Zod schema
-- [ ] Typecheck passes
-
----
-
-### US-005: Add SSH disconnect API endpoint
-**Description:** As a user, I want to disconnect SSH sessions from the dashboard so I can manage my connections.
-
-**Acceptance Criteria:**
-- [ ] Create `POST /api/ssh/disconnect` route in `/app/api/ssh/disconnect/route.ts`
-- [ ] Accepts `{ pid: number }` in request body
-- [ ] Validates PID belongs to an SSH process before killing
-- [ ] Uses SIGTERM for graceful disconnect
-- [ ] Returns success/failure status with appropriate status codes
-- [ ] Typecheck passes
-
----
-
-### US-006: Create useSSH React Query hook
-**Description:** As a developer, I need a React hook to fetch and cache SSH connection data with auto-refresh.
-
-**Acceptance Criteria:**
-- [ ] Create `useSSHQuery` hook in `/lib/hooks/use-ssh.ts`
-- [ ] Fetches from `/api/ssh` endpoint
-- [ ] Auto-refreshes every 5 seconds (matching ports refresh interval)
-- [ ] Exports loading, error, and data states
-- [ ] Create `useDisconnectSSH` mutation hook for disconnect action
-- [ ] Typecheck passes
-
----
-
-### US-007: Add SSH category to type system
-**Description:** As a developer, I need SSH to be a recognized category so it integrates with existing filtering.
-
-**Acceptance Criteria:**
-- [ ] Add "ssh" to `ServiceCategory` type in `/lib/ports-client.ts`
-- [ ] Add SSH category config to `CATEGORY_CONFIG` in `/app/page.tsx` with violet/purple color
-- [ ] Typecheck passes
-
----
-
-### US-008: Create SSH connection card component
-**Description:** As a user, I want SSH connections displayed as gallery cards with distinct styling.
-
-**Acceptance Criteria:**
-- [ ] Create `/components/ssh-card.tsx` component
-- [ ] Display remote host and user prominently (user@host format)
-- [ ] Show connection uptime with live updating display
-- [ ] Use distinct visual style: violet/purple color theme, terminal/SSH icon
-- [ ] Maintain gallery card aspect ratio and layout patterns from ServiceCard
-- [ ] Include "Disconnect" action button styled with `bg-destructive`
+- [ ] Identify the specific connection blocker (mixed content, CORS, etc.)
+- [ ] Implement appropriate fix based on the issue found:
+  - If mixed content: Browsers typically allow `ws://localhost` from HTTPS as exception
+  - If CORS: Update agent to send appropriate headers
+  - If neither works: Document alternative approaches
+- [ ] Connection from deployed app to local agent succeeds
 - [ ] Typecheck passes
 - [ ] Verify changes work in browser
 
----
-
-### US-009: Display tunnel information on SSH cards
-**Description:** As a user, I want to see port forward/tunnel details on SSH cards.
+### US-004: Ensure SSH data flows from agent to dashboard
+**Description:** As a user, I want to see my SSH connections on the deployed dashboard when my local agent is running and connected.
 
 **Acceptance Criteria:**
-- [ ] Show tunnel count badge on card if tunnels exist
-- [ ] Expandable details panel lists all tunnels with local:remote mappings
-- [ ] Indicate tunnel direction with arrow icon (→ for local forward, ← for remote forward)
-- [ ] Styled consistently with ServiceCard details panel
+- [ ] Agent broadcasts SSH data via `ssh` message type
+- [ ] Dashboard receives SSH data in `useAgentConnection` hook
+- [ ] `useSSHQuery` hook returns agent SSH data when `isAgentMode` is true
+- [ ] SSH connections render in `DashboardContent` SSH section
+- [ ] SSH filter button works with agent-sourced data
 - [ ] Typecheck passes
 - [ ] Verify changes work in browser
 
----
-
-### US-010: Add SSH metadata display
-**Description:** As a user, I want to see detailed SSH metadata in the expandable panel.
+### US-005: Show clear connection status and instructions
+**Description:** As a user, I want clear feedback about agent connection status so I know what to do.
 
 **Acceptance Criteria:**
-- [ ] Show remote IP address in details panel
-- [ ] Display connection duration in human-readable format (e.g., "2h 15m")
-- [ ] Show full SSH command in expandable details
-- [ ] Include PID for reference
-- [ ] Metadata styling matches ServiceCard details panel
+- [ ] `AgentStatusIndicator` visible in header when in agent mode
+- [ ] Shows "Connected" (green) when agent is connected
+- [ ] Shows "Offline" (red) when disconnected
+- [ ] `AgentSetup` component displays setup instructions when disconnected
+- [ ] Copy button for `npx localhost-gallery-agent` command works
+- [ ] "Try connecting" button attempts reconnection
 - [ ] Typecheck passes
 - [ ] Verify changes work in browser
-
----
-
-### US-011: Handle SSH disconnect with confirmation
-**Description:** As a user, I want a confirmation before disconnecting SSH so I don't accidentally drop connections.
-
-**Acceptance Criteria:**
-- [ ] Disconnect button triggers existing `ConfirmModal` component
-- [ ] Modal shows "Disconnect from {user}@{host}?" message
-- [ ] Warns about active tunnels count if tunnels are present
-- [ ] Success triggers refetch of SSH connections
-- [ ] Shows toast notification on disconnect success/failure
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
-
----
-
-### US-012: Integrate SSH cards into gallery view
-**Description:** As a user, I want SSH connections mixed into the main gallery alongside services.
-
-**Acceptance Criteria:**
-- [ ] Modify `DashboardContent` to fetch both ports and SSH connections
-- [ ] Combine items into unified gallery (SSH cards interspersed with service cards)
-- [ ] Add "SSH" option to category filter chips
-- [ ] Category filter chip shows SSH connection count
-- [ ] Filtering by SSH shows only SSH cards
-- [ ] "All" filter includes SSH connections
-- [ ] Empty state handles case of no SSH connections gracefully
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
-
----
 
 ## Non-Goals
 
-- **Inbound SSH connections** — Not detecting who's connected to this machine
-- **SSH key management** — No adding/removing/managing SSH keys
-- **Quick-connect or saved hosts** — No storing connection presets for reconnection
-- **SSH config parsing** — Not reading ~/.ssh/config for host aliases
-- **Connection health monitoring** — No ping/latency metrics or reconnect detection
-- **Remote command execution** — No running commands over existing connections
-- **SFTP/SCP transfers** — Not monitoring file transfers
+- Server-side SSH detection on Vercel (not possible in serverless)
+- Storing SSH/port data in a database (real-time streaming only)
+- Multi-user support (single user per agent connection)
+- Adding WSS/TLS to the agent (unless required for mixed content fix)
 
 ## Technical Considerations
 
-### Port Scanning Performance
-- Scanning 6000 ports could be slow with individual checks
-- Use `lsof -i :3000-9000 | grep LISTEN` for efficient range scanning
-- Maintain blocklist filtering for system processes
-
-### SSH Detection Strategy
-```bash
-# Find SSH client processes (not sshd, ssh-agent, etc.)
-ps aux | grep -E 'ssh\s+-' | grep -v grep
-
-# Get connection details for a PID
-lsof -p <PID> | grep -E 'IPv[46]'
+### Architecture Overview
+```
+┌─────────────────────────┐        WebSocket        ┌───────────────────────┐
+│  Deployed Dashboard     │◄──────────────────────►│  Local Agent          │
+│  (Vercel - HTTPS)       │   ws://localhost:9876  │  (User's Machine)     │
+│                         │                         │                       │
+│  - useAgentConnection   │                         │  - scanPorts()        │
+│  - useSSHQuery          │                         │  - scanSSHConnections()│
+│  - DashboardContent     │                         │  - broadcast()        │
+└─────────────────────────┘                         └───────────────────────┘
 ```
 
-### Tunnel Parsing
-- Parse `-L localport:remotehost:remoteport` for local forwards
-- Parse `-R remoteport:localhost:localport` for remote forwards
-- Multiple tunnels may exist per connection
+### Existing Files
+- **Agent**: `agent/src/server.ts`, `agent/src/scanner.ts`, `agent/src/protocol.ts`
+- **Connection**: `lib/agent/connection.ts` (WebSocket client)
+- **Hooks**: `lib/agent/hooks.ts` (React hooks)
+- **SSH Hook**: `lib/hooks/use-ssh.ts` (switches between API and agent mode)
+- **UI**: `components/agent-setup.tsx`, `components/agent-status.tsx`
 
-### Visual Distinction for SSH Cards
-- Use violet/purple color scheme (`#8b5cf6`) to differentiate from services
-- Terminal icon (from lucide-react) instead of framework logos
-- Connection line or network visualization element
-- "SSH" category badge with distinct styling
+### The Mixed Content Question
+Browsers generally block `ws://` (insecure WebSocket) from `https://` pages. However, `ws://localhost` is often treated as a **secure context exception**.
 
-### Reusable Patterns
-- Leverage existing `ServiceCard` layout and animation patterns
-- Reuse `ConfirmModal` and toast notification system
-- Follow existing category filtering infrastructure
-- Use same React Query patterns as `usePortsQuery`
+**To verify:**
+1. Chrome allows `ws://localhost` from HTTPS pages
+2. Firefox may require about:config flag
+3. Safari behavior varies
+
+If this doesn't work, alternatives:
+1. User runs agent with WSS (requires self-signed cert + user trust)
+2. Browser extension to bridge
+3. Electron wrapper for the dashboard
+
+### Agent Mode Detection
+```typescript
+// lib/agent/connection.ts
+export function shouldUseAgentMode(): boolean {
+  const isLocalhost = window.location.hostname === 'localhost'
+  const isDevPort = window.location.port === '4000'
+  return !(isLocalhost && isDevPort) // Use agent when NOT on localhost:4000
+}
+```
+
+This correctly triggers agent mode for the deployed site.

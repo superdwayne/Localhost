@@ -1,6 +1,7 @@
 "use client"
 
 import { cn } from "@/lib/utils"
+import { AlertTriangle, RefreshCw } from "lucide-react"
 
 interface ErrorStateProps {
   message?: string
@@ -12,44 +13,45 @@ export function ErrorState({ message, onRetry, className }: ErrorStateProps) {
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center py-16 text-center",
+        "flex flex-col items-center justify-center py-32 text-center",
         className
       )}
     >
-      {/* Error icon */}
-      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
-        <svg
-          className="h-8 w-8 text-destructive"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-          />
-        </svg>
+      {/* Icon with animated glow */}
+      <div className="relative mb-10">
+        <div className="absolute inset-0 bg-danger/30 rounded-full blur-3xl animate-pulse" />
+        <div className="relative flex h-24 w-24 items-center justify-center rounded-2xl glass-card">
+          <AlertTriangle className="h-10 w-10 text-danger" />
+        </div>
       </div>
 
-      <h3 className="mb-2 text-lg font-semibold text-foreground">
-        Failed to load services
-      </h3>
+      {/* Text */}
+      <div className="space-y-4 max-w-sm">
+        <p className="text-[11px] uppercase tracking-[0.3em] text-danger/80 font-medium">
+          Connection Error
+        </p>
 
-      <p className="mb-6 max-w-sm text-sm text-muted-foreground">
-        {message || "Unable to scan for running services. Please try again."}
-      </p>
+        <h2 className="text-3xl sm:text-4xl font-bold text-light">
+          Unable to scan ports
+        </h2>
 
+        <p className="text-light-muted leading-relaxed">
+          {message || "Something went wrong while scanning for running services."}
+        </p>
+      </div>
+
+      {/* Retry button */}
       {onRetry && (
         <button
           onClick={onRetry}
           className={cn(
-            "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-foreground",
-            "transition-all hover:bg-primary/90 active:scale-95",
-            "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+            "mt-10 flex items-center gap-2.5 rounded-2xl px-6 py-3.5 text-sm font-medium",
+            "bg-danger/10 text-danger border border-danger/20",
+            "transition-all duration-300",
+            "hover:bg-danger/20 hover:scale-[1.02] active:scale-[0.98]"
           )}
         >
+          <RefreshCw className="h-4 w-4" />
           Try Again
         </button>
       )}

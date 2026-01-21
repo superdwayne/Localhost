@@ -2,7 +2,6 @@
 
 import { useEffect, useState, createContext, useContext, useCallback } from "react"
 import { cn } from "@/lib/utils"
-import { X, CheckCircle, XCircle } from "lucide-react"
 
 interface Toast {
   id: string
@@ -44,14 +43,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   )
 }
 
-interface ToastContainerProps {
-  toasts: Toast[]
-  onDismiss: (id: string) => void
-}
-
-function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
+function ToastContainer({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: string) => void }) {
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+    <div className="fixed bottom-6 left-6 z-50 flex flex-col gap-2">
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />
       ))}
@@ -59,56 +53,27 @@ function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
   )
 }
 
-interface ToastItemProps {
-  toast: Toast
-  onDismiss: (id: string) => void
-}
-
-function ToastItem({ toast, onDismiss }: ToastItemProps) {
+function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string) => void }) {
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
-    // Trigger animation
     requestAnimationFrame(() => setIsVisible(true))
-
-    // Auto-dismiss after 4 seconds
     const timer = setTimeout(() => {
       setIsVisible(false)
-      setTimeout(() => onDismiss(toast.id), 200) // Wait for exit animation
-    }, 4000)
-
+      setTimeout(() => onDismiss(toast.id), 300)
+    }, 3000)
     return () => clearTimeout(timer)
   }, [toast.id, onDismiss])
-
-  const Icon = toast.type === "success" ? CheckCircle : XCircle
 
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-lg",
-        "transition-all duration-200 will-change-transform",
-        isVisible
-          ? "translate-x-0 opacity-100"
-          : "translate-x-full opacity-0"
+        "px-4 py-2 bg-white text-[#0a0a0a] text-sm rounded-sm",
+        "transition-all duration-300",
+        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
       )}
     >
-      <Icon
-        className={cn(
-          "h-5 w-5",
-          toast.type === "success" ? "text-success" : "text-destructive"
-        )}
-      />
-      <p className="text-sm text-foreground">{toast.message}</p>
-      <button
-        onClick={() => {
-          setIsVisible(false)
-          setTimeout(() => onDismiss(toast.id), 200)
-        }}
-        className="ml-2 text-muted-foreground hover:text-foreground transition-all active:scale-95"
-        aria-label="Dismiss notification"
-      >
-        <X className="h-4 w-4" />
-      </button>
+      {toast.message}
     </div>
   )
 }

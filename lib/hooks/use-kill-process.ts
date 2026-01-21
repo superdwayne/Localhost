@@ -1,11 +1,14 @@
+'use client'
+
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useIsAgentMode, useAgentConnection } from "@/lib/agent/hooks"
 
 interface KillProcessResponse {
   success: boolean
   message: string
 }
 
-async function killProcess(pid: number): Promise<KillProcessResponse> {
+async function killProcessApi(pid: number): Promise<KillProcessResponse> {
   const response = await fetch("/api/ports/kill", {
     method: "POST",
     headers: {
@@ -25,12 +28,28 @@ async function killProcess(pid: number): Promise<KillProcessResponse> {
 
 export function useKillProcess() {
   const queryClient = useQueryClient()
+  const isAgentMode = useIsAgentMode()
+  const { killProcess: killProcessAgent } = useAgentConnection()
 
   return useMutation({
-    mutationFn: killProcess,
+    mutationFn: async (pid: number): Promise<KillProcessResponse> => {
+      if (isAgentMode) {
+        // Use agent's WebSocket kill
+        const result = await killProcessAgent(pid)
+        if (!result.success) {
+          throw new Error(result.message)
+        }
+        return result
+      }
+      // Use API kill
+      return killProcessApi(pid)
+    },
     onSuccess: () => {
-      // Invalidate and refetch ports query
-      queryClient.invalidateQueries({ queryKey: ["ports"] })
+      // In API mode, invalidate and refetch ports query
+      if (!isAgentMode) {
+        queryClient.invalidateQueries({ queryKey: ["ports"] })
+      }
+      // In agent mode, the WebSocket will automatically receive updated ports
     },
   })
 }

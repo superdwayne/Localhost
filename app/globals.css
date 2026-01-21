@@ -1,57 +1,236 @@
 @import "tailwindcss";
 
-:root {
-  /* Dark theme as default - per PRD design system */
-  --background: #0a0a0f;
-  --foreground: #fafafa;
-  --card: #12121a;
-  --card-hover: #1a1a24;
-  --primary: #8b5cf6;
-  --secondary: #06b6d4;
-  --accent: #f59e0b;
-  --muted: #71717a;
-  --muted-foreground: #a1a1aa;
-  --border: #27272a;
-  --destructive: #ef4444;
-  --success: #22c55e;
-  --ring: #8b5cf6;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-hover: var(--card-hover);
-  --color-primary: var(--primary);
-  --color-secondary: var(--secondary);
-  --color-accent: var(--accent);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-success: var(--success);
-  --color-ring: var(--ring);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-serif);
+}
+
+:root {
+  /* ========================================
+     Gallery Color System
+     Warm undertones for exhibition cohesion
+     ======================================== */
+
+  /* Backgrounds - from deep void to warm black */
+  --bg-deep: #0a0a0a;
+  --bg-warm: #0f0e0c;
+  --bg-card: #141312;
+  --bg-elevated: #1a1918;
+
+  /* Legacy aliases */
+  --bg: var(--bg-deep);
+  --fg: #f5f5f4;
+
+  /* Text - warm off-whites, not pure white */
+  --text-primary: #f5f5f4;
+  --text-secondary: #a8a29e;
+  --text-tertiary: #78716c;
+  --text-dim: #57534e;
+  --muted: var(--text-secondary);
+
+  /* Gallery accents - bioluminescent with amber as connector */
+  --glow-cyan: #22d3ee;
+  --glow-violet: #a78bfa;
+  --glow-rose: #fb7185;
+  --glow-amber: #fbbf24;
+  --glow-emerald: #34d399;
+  --glow-blue: #60a5fa;
+
+  /* Semantic */
+  --accent-primary: var(--glow-amber);
+  --accent-alive: var(--glow-emerald);
+  --accent-danger: var(--glow-rose);
+
+  /* Glass/borders - warmer than pure white */
+  --glass-border: rgba(245, 245, 244, 0.06);
+  --glass-border-hover: rgba(245, 245, 244, 0.12);
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  background: var(--bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-@keyframes shimmer {
-  100% {
-    transform: translateX(100%);
-  }
+::selection {
+  background: var(--glow-amber);
+  color: var(--bg-deep);
 }
 
-/* Staggered fade-up animation for cards */
-@keyframes fade-up {
+/* ========================================
+   Gallery Utility Classes
+   ======================================== */
+
+/* Text colors - semantic */
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-tertiary { color: var(--text-tertiary); }
+.text-dim { color: var(--text-dim); }
+
+/* Text colors - gallery naming convention */
+.text-light { color: var(--text-primary); }
+.text-light-muted { color: var(--text-secondary); }
+.text-light-dim { color: var(--text-tertiary); }
+
+/* Semantic text colors */
+.text-alive { color: var(--accent-alive); }
+.text-danger { color: var(--accent-danger); }
+
+/* Glow text colors */
+.text-glow-cyan { color: var(--glow-cyan); }
+.text-glow-violet { color: var(--glow-violet); }
+.text-glow-rose { color: var(--glow-rose); }
+.text-glow-amber { color: var(--glow-amber); }
+.text-glow-emerald { color: var(--glow-emerald); }
+
+/* Background utilities */
+.bg-gallery { background: var(--bg-warm); }
+.bg-card-warm { background: var(--bg-card); }
+.bg-elevated { background: var(--bg-elevated); }
+
+/* Border utilities */
+.border-glass { border-color: var(--glass-border); }
+.border-glass-hover:hover { border-color: var(--glass-border-hover); }
+
+/* Glass card effect - gallery aesthetic */
+.glass-card {
+  background: linear-gradient(
+    135deg,
+    rgba(20, 19, 18, 0.8) 0%,
+    rgba(15, 14, 12, 0.6) 100%
+  );
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+}
+
+/* Minimal scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+/* ========================================
+   Typography Duality System
+   Technical ←→ Creative
+   ======================================== */
+
+/* Technical: Mono, precise, data-driven */
+.type-technical {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 0.875em;
+}
+
+/* Creative: Serif, expressive, human */
+.type-creative {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-style: italic;
+}
+
+/* Hybrid title: Technical + Creative split */
+.type-duality {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.type-duality-technical {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+.type-duality-bridge {
+  width: 3rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.3;
+}
+
+.type-duality-creative {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+/* Elegant serif headings */
+.heading-elegant {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+
+/* Data labels - technical precision */
+.label-data {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* Links with underline animation */
+.link-hover {
+  position: relative;
+  display: inline-block;
+}
+
+.link-hover::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.link-hover:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Fade in animation */
+@keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -59,52 +238,221 @@ body {
   }
 }
 
-.animate-fade-up {
-  animation: fade-up 0.4s ease-out forwards;
+.animate-in {
+  animation: fade-in 0.5s ease-out forwards;
   opacity: 0;
 }
 
-/* CSS custom property for stagger delay */
-.stagger-1 { animation-delay: 0ms; }
-.stagger-2 { animation-delay: 50ms; }
-.stagger-3 { animation-delay: 100ms; }
-.stagger-4 { animation-delay: 150ms; }
-.stagger-5 { animation-delay: 200ms; }
-.stagger-6 { animation-delay: 250ms; }
-.stagger-7 { animation-delay: 300ms; }
-.stagger-8 { animation-delay: 350ms; }
-.stagger-9 { animation-delay: 400ms; }
-.stagger-10 { animation-delay: 450ms; }
-.stagger-11 { animation-delay: 500ms; }
-.stagger-12 { animation-delay: 550ms; }
+/* Stagger delays */
+.delay-1 { animation-delay: 0.15s; }
+.delay-2 { animation-delay: 0.3s; }
+.delay-3 { animation-delay: 0.45s; }
+.delay-4 { animation-delay: 0.6s; }
+.delay-5 { animation-delay: 0.75s; }
 
-/* Subtle gradient background animation */
-@keyframes gradient-shift {
+/* Toast shrink */
+@keyframes shrink {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+/* ========================================
+   Gallery Micro-Animations
+   Philosophy: Quiet presence, not performance
+   Things respond to you, they don't perform for you
+   ======================================== */
+
+/* Slow, contemplative breathing - like gallery lighting */
+@keyframes breathe {
   0%, 100% {
-    background-position: 0% 50%;
+    opacity: 1;
+    transform: scale(1);
   }
   50% {
-    background-position: 100% 50%;
+    opacity: 0.7;
+    transform: scale(0.98);
   }
 }
 
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradient-shift 15s ease-in-out infinite;
+/* Very subtle pulse for status indicators */
+@keyframes pulse-quiet {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
 }
 
-/* Toast slide-in animation */
-@keyframes slide-in-right {
-  from {
-    transform: translateX(100%);
+/* Ring pulse for active status - slower, more ambient */
+@keyframes ring-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(2.5);
     opacity: 0;
   }
-  to {
-    transform: translateX(0);
-    opacity: 1;
+}
+
+/* Subtle glow pulse - for backgrounds only */
+@keyframes glow-ambient {
+  0%, 100% {
+    opacity: 0.3;
+    filter: blur(40px);
+  }
+  50% {
+    opacity: 0.5;
+    filter: blur(50px);
   }
 }
 
-.animate-slide-in-right {
-  animation: slide-in-right 0.2s ease-out forwards;
+/* Ken Burns for hero - very slow, cinematic */
+@keyframes ken-burns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+/* Text reveal - gallery placard style */
+@keyframes text-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scale in - for interactive feedback */
+@keyframes scale-in {
+  0% { transform: scale(0.95); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* Port number styles - static, not floating */
+.port-number {
+  font-variant-numeric: tabular-nums;
+  /* Removed float animation - galleries don't bounce */
+}
+
+.port-number-glow {
+  animation: glow-ambient 8s ease-in-out infinite;
+}
+
+/* Animation utility classes */
+.animate-breathe {
+  animation: breathe 6s ease-in-out infinite;
+}
+
+.animate-pulse-quiet {
+  animation: pulse-quiet 3s ease-in-out infinite;
+}
+
+.animate-ring-pulse {
+  animation: ring-pulse 3s ease-out infinite;
+}
+
+.animate-ken-burns {
+  animation: ken-burns 30s ease-out forwards;
+}
+
+.animate-text-reveal {
+  animation: text-reveal 0.6s ease-out forwards;
+  opacity: 0;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.3s ease-out;
+}
+
+/* Scroll hint - elegant downward motion */
+@keyframes scroll-hint {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(300%);
+    opacity: 0;
+  }
+}
+
+.animate-scroll-hint {
+  animation: scroll-hint 2s ease-in-out infinite;
+}
+
+/* Creative stop button */
+.btn-dissolve {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-dissolve::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.btn-dissolve:hover::before {
+  opacity: 1;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+.btn-dissolve:hover {
+  transform: scale(1.05);
+  box-shadow: 
+    0 0 20px rgba(239, 68, 68, 0.3),
+    0 0 40px rgba(239, 68, 68, 0.2),
+    0 0 60px rgba(239, 68, 68, 0.1);
+}
+
+.btn-dissolve:active {
+  transform: scale(0.95);
+  transition-duration: 0.1s;
+}
+
+/* Gradient text utility */
+.gradient-text {
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .port-number,
+  .port-number-glow,
+  .btn-dissolve::before,
+  .animate-breathe,
+  .animate-pulse-quiet,
+  .animate-ring-pulse,
+  .animate-ken-burns {
+    animation: none;
+  }
+
+  .animate-text-reveal {
+    animation: none;
+    opacity: 1;
+  }
+
+  .btn-dissolve:hover {
+    transform: none;
+  }
 }
