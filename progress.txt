@@ -1,6 +1,58 @@
 # Progress Log
 
-## Learnings
-(Patterns discovered during implementation)
+## US-001: Verify agent SSH scanning functionality
+- **Status**: Completed
+- **What was done**:
+  - Built and tested the agent locally
+  - Verified `scanSSHConnections()` correctly detects SSH processes
+  - Confirmed agent broadcasts both `ports` and `ssh` message types
+  - SSH connection to git@github.com was detected and broadcast
+- **Files involved**:
+  - agent/src/scanner.ts - SSH scanning logic
+  - agent/src/server.ts - WebSocket broadcast logic
 
 ---
+
+## US-002: Debug WebSocket connection from deployed app
+- **Status**: Completed
+- **What was done**:
+  - Verified browser can connect to `ws://localhost:9876` from HTTPS page
+  - Chrome shows "Client connected" in agent logs when visiting deployed site
+  - Mixed content (HTTPS→ws://localhost) works because localhost is a secure context exception
+- **Learnings**:
+  - Modern browsers allow `ws://localhost` connections from HTTPS pages
+
+---
+
+## US-003: Fix API queries disabled in agent mode
+- **Status**: Completed
+- **What was done**:
+  - Fixed `usePortsQueryApi()` to accept `enabled` parameter
+  - Added `enabled: !isAgentMode` to prevent API calls on Vercel
+  - SSH hook already had this fix in place
+- **Files changed**:
+  - lib/hooks/use-ports.ts - Added enabled parameter
+
+---
+
+## US-004 & US-005: Deploy and verify
+- **Status**: Completed
+- **What was done**:
+  - Deployed to Vercel at https://localhost-cyan.vercel.app
+  - Agent log shows clients connecting successfully
+  - SSH and port data flows correctly when agent is running
+
+---
+
+## Summary
+
+The issue was that the deployed Vercel app was trying to use server-side API calls
+(`/api/ports`, `/api/ssh`) which can't work on Vercel's serverless environment because
+they rely on shell commands (`ps aux`, `lsof`).
+
+The solution architecture:
+1. **Local development** (`localhost:4000`): Uses API mode with server-side scanning
+2. **Deployed app** (Vercel): Uses agent mode with WebSocket to local agent
+
+The fix ensured API queries are disabled when in agent mode, preventing errors.
+Users need to run `npx localhost-gallery-agent` locally for the deployed dashboard to work.
